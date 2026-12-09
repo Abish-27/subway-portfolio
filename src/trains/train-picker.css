@@ -1,0 +1,45 @@
+/* A shared train picker for the hall and every city line. */
+.train-launch{min-height:44px;padding:10px 14px;border:1px solid #b2a07880;border-radius:4px;background:#142623ed;color:#f0dfb7;font:500 14px/1.25 Nippo,sans-serif;cursor:pointer}
+.train-launch:hover{background:#2a4037;border-color:#d5b474}
+.train-launch:disabled{opacity:.55;cursor:wait}
+.train-hall-launch{position:fixed;z-index:39;right:3.2%;top:142px}
+body:not([data-view='hall']) .train-hall-launch{display:none}
+body.intro-revealing>.train-hall-launch{visibility:hidden;opacity:0;pointer-events:none}
+.station-scene-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;pointer-events:auto}
+.station-tour-controls .train-launch{font:500 14px/1.25 Nippo,sans-serif;border-radius:4px;min-height:44px;letter-spacing:0}
+.train-picker{width:min(740px,calc(100vw - 32px));max-height:calc(100dvh - 48px);margin:auto;padding:26px;border:1px solid #73847680;border-radius:12px;background:#0e1e24;color:#f1e6cf;box-shadow:0 28px 90px #0009;overflow-y:auto}
+.train-picker::backdrop{background:#061015bd;backdrop-filter:blur(5px)}
+.train-picker-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.train-picker .train-picker-eyebrow{margin:0 0 7px;color:#c8a86c;font:500 12px/1.4 Nippo,sans-serif;letter-spacing:1px}
+.train-picker h2{margin:0;font:500 32px/1.1 Sentient,serif;letter-spacing:-.5px;color:#fff0d6}
+#train-picker-close{flex-shrink:0;width:44px;height:44px;border:1px solid #71857d80;border-radius:50%;background:transparent;color:#ede3cc;font:28px/1 Nippo,sans-serif}
+#train-picker-close:hover{background:#294038}
+.train-picker>p{font:400 16px/1.5 Nippo,sans-serif;color:#b9c5bc;margin:14px 0 20px}
+.train-models{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.train-choice{position:relative;display:flex;flex-direction:column;align-items:flex-start;min-width:0;border:1px solid #536c6880;border-radius:8px;background:#172e38;padding:12px 14px;text-align:left;color:#ecdfc5;transition:border-color .15s,background .15s}
+.train-choice:hover{background:#213d43;border-color:#cdb274}
+.train-choice[aria-pressed='true']{border:2px solid #d5b474;padding:11px 13px;background:#243b36}
+.train-choice img{width:100%;height:132px;object-fit:contain;margin:0 0 3px;border:0;background:none}
+.train-choice strong{font:600 18px/1.3 Nippo,sans-serif}
+.train-choice-description{font:400 14px/1.4 Nippo,sans-serif;color:#b4c3bd;margin-top:5px}
+.train-choice-state{font:500 14px/1.3 Nippo,sans-serif;margin-top:12px;color:#d9b66f}
+.train-choice.is-loading{border-color:#f3ce80}
+.train-picker .train-picker-status{min-height:24px;margin:16px 0 0;color:#d5c59f;font-size:14px}
+body.train-picker-open{overflow:hidden}
+@media(max-width:760px){
+ .train-hall-launch{right:4%;top:126px}
+ .station-tour-controls>span{display:none}
+ .station-scene-actions{width:100%;justify-content:space-between;gap:8px}
+ .station-tour-controls .train-launch{font-size:14px;padding:10px 11px;min-height:44px}
+ .train-picker{padding:18px;width:calc(100vw - 24px);max-height:calc(100dvh - 24px);border-radius:10px}
+ .train-picker h2{font-size:27px}
+ .train-models{gap:10px}
+ .train-choice{padding:10px}
+ .train-choice[aria-pressed='true']{padding:9px}
+ .train-choice img{height:100px}
+ .train-choice strong{font-size:16px}
+ .train-choice-description{font-size:14px}
+ .train-picker>p{font-size:16px;margin-bottom:16px}
+ .train-picker::backdrop{backdrop-filter:none}
+}
+@media(prefers-reduced-motion:reduce){.train-choice{transition:none}}

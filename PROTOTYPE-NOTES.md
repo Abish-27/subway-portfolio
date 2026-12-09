@@ -1,0 +1,22 @@
+# Prototype verification
+
+- `npm run build` passes. Vite reports a bundle-size advisory for Three.js; the JavaScript bundle is approximately 155 KB gzipped.
+- Desktop preview checked at 1265 × 720 in the in-app browser.
+- All three stops load their correct descriptions, screenshots, technologies and active navigation indicator.
+- Station navigation and reverse scrolling move the train through the scene.
+- The introductory headline has been removed. Each platform owns an interactive exhibit in world space, with a matching physical frame and legs.
+- Exhibits retain their overview and screenshot controls. View more opens a large popup with the full description, stack, links, all screenshots and feature sections. The popup occupies 90% of viewport height on desktop and 92% on mobile, leaving the subway visible around its edges.
+- Verified Watchtower popup content, independent scrolling, the sticky return control and restoration of keyboard focus to View more at the same station. Scene rendering pauses while the popup is open.
+- Kenney's external palette texture is included at `public/models/Textures/colormap.png` and the models render with their colors.
+- Camera revised to a lower platform-level perspective: the train occupies the right foreground and the tracks converge toward the page center.
+- Night subway pass: camera lowered again to approximately train-window height; enclosed tunnel replaces outdoor scenery, with dark concrete/steel, warm emissive fittings and dim amber platform lights. Project panels and navigation use the matching dark palette.
+- Narrow preview checked at 449 × 900; camera framing adjusted to keep the train visible on the right. Reduced-motion handling is implemented.
+- Ticket selection, the other three lines and distinct scenery per project are outside this first scene prototype.
+- Low Poly Subway Free 1.0.2 imported: tiled walls, platform paving/edges, ceiling panels, benches, bins, trough lights, exit signs, departure boards, posters and ticket machines. Models share the pack's atlas and glow map. Warm lighting and the original Kenney train are retained.
+- New station assets visually checked during travel; console reported no asset-loading errors. Asset credit and CC BY 4.0 license are available via Station index → 3D asset credits. Machine props are static scenery.
+- Departing project exhibits fade before approaching the camera closely enough to obscure the station.
+- Four-city station model pass: city selector, separate Mumbai/New York/Toronto/Singapore architecture and lighting, URL-persisted city choice, and station-tour view. Only one generated city exists at a time; previous generated resources are disposed.
+- Repeated static geometry is GPU-instanced. Geometry/light budgets and stable rebuild counts pass `npm run check:stations` for all four cities.
+- All four environments checked at 1440 × 900 and in the narrow browser pane. New York's project-display toggle, SHADE popup, return control and focus restoration verified after the model refactor. City switching produced no console errors.
+- Selector labels now prioritize the line name above the city, with increased type and button sizing. Selected station fixtures have occasional paired light/emissive dips. Checks verify that only a subset dims and that reduced motion restores every light's baseline.
+- Flicker strengthened to near-off dips every 5–7 seconds on existing overhead tubes in the visible row. Experimental platform-edge lamp posts were removed.

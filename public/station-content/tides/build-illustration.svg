@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 166" fill="none">
+  <defs><linearGradient id="wash" x2="460" y2="166" gradientUnits="userSpaceOnUse"><stop stop-color="#24392f" stop-opacity=".65"/><stop offset="1" stop-color="#14201f" stop-opacity=".1"/></linearGradient></defs>
+  <rect x="1" y="1" width="458" height="164" rx="12" fill="url(#wash)"/>
+  <g stroke="#dbc69e" stroke-width="1.5" stroke-linejoin="round">
+    <rect x="48" y="29" width="99" height="65" rx="5" fill="#1b2c27"/>
+    <path d="M48 43h99" stroke-opacity=".5"/>
+    <path d="m79 57-9 8 9 8m36-16 9 8-9 8m-13-20-7 25" stroke="#a9ba99" stroke-linecap="round"/>
+    <path d="M88 94v11m-14 0h42"/>
+    <rect x="198" y="20" width="43" height="83" rx="7" fill="#1b2c27"/>
+    <path d="M212 27h15m-11 68h7" stroke-linecap="round" stroke-opacity=".65"/>
+    <rect x="205" y="39" width="29" height="17" rx="2" stroke="#a9ba99"/>
+    <path d="M206 65h24m-24 8h18" stroke="#a9ba99" stroke-linecap="round"/>
+    <rect x="291" y="29" width="118" height="65" rx="5" fill="#1b2c27"/>
+    <path d="M291 43h118m-95 0v51" stroke-opacity=".5"/>
+    <path d="M327 78V66m17 12V59m17 19V54m17 24V64" stroke="#a9ba99" stroke-width="5"/>
+  </g>
+  <path d="M98 112v11h252v-11m-130-5v16m0 0v15" stroke="#819881" stroke-width="1.5" stroke-dasharray="3 4"/>
+  <rect x="164" y="134" width="112" height="23" rx="11.5" fill="#344b3e" stroke="#dbc69e" stroke-opacity=".5"/>
+  <g fill="#b7a685" font-family="Nippo,Arial,sans-serif" font-size="9" letter-spacing="1" text-anchor="middle">
+    <text x="98" y="18">WEB</text><text x="220" y="12">MOBILE</text><text x="350" y="18">VENDOR &amp; ADMIN</text>
+    <text x="220" y="149" fill="#e6d4b4" font-size="8" letter-spacing=".6">SHARED BACKEND</text>
+  </g>
+</svg>

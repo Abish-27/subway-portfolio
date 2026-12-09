@@ -1,0 +1,1086 @@
+{
+  "tides": {
+    "id": "tides",
+    "name": "Tides",
+    "title": "Tides",
+    "category": "Co-Founder & CTO",
+    "meta": "Jul 2025–Present · Launched September 10",
+    "tagline": "More nights out. Fewer empty venues.",
+    "summary": "Built the web, mobile and backend platform for an activity marketplace. Live in Melbourne and Sydney with 200+ active users and 16+ partner businesses.",
+    "body": "I built Tides end to end: consumer web and mobile apps, vendor tools, admin operations and the backend. It connects people looking for things to do with local venues offering deals during quieter hours.",
+    "stack": [
+      "TypeScript",
+      "React / React Native",
+      "Supabase / SQL",
+      "Docker",
+      "Agentic workflows"
+    ],
+    "links": [
+      {
+        "label": "Explore Tides",
+        "url": "https://tides.deals"
+      },
+      {
+        "label": "For venue partners",
+        "url": "https://tides.deals/partners"
+      }
+    ],
+    "metrics": [
+      {
+        "value": "200+",
+        "label": "active users"
+      },
+      {
+        "value": "16+",
+        "label": "registered businesses"
+      },
+      {
+        "value": "2",
+        "label": "cities · Melbourne & Sydney"
+      }
+    ],
+    "images": [
+      {
+        "src": "/station-content/tides/discovery.webp",
+        "width": 1845,
+        "height": 893,
+        "label": "Discover",
+        "caption": "Building a personalised discovery platform",
+        "detail": "I built a discovery feed that curates experiences into themed, nearby and personalised sections. Inspired by how Uber Eats and Netflix organise recommendations, I combined section rules, curated venue selections and signals from user interactions to surface different kinds of activities and help people discover experiences beyond their usual interests.",
+        "alt": "Tides homepage with in-store offers, Made for you recommendations and Close by activity carousels"
+      },
+      {
+        "src": "/station-content/tides/map.webp",
+        "width": 1774,
+        "height": 795,
+        "label": "Explore the map",
+        "caption": "Find the right place, close by.",
+        "detail": "Location-aware discovery with distance, activity, saved-venue and live-deal filters. I built the interactive web map with Leaflet and React Leaflet, using CARTO basemap tiles to render venue locations, custom pins and detail popups.",
+        "alt": "Melbourne activity map with venue pins, distance and activity filters, and a nearby venues panel"
+      },
+      {
+        "src": "/station-content/tides/picks.webp",
+        "width": 1850,
+        "height": 929,
+        "label": "Pick for me",
+        "caption": "A recommendation engine that adapts to your taste",
+        "detail": "I built a Tinder-inspired discovery experience that learns your taste from swipes, saves and claimed offers. It combines those signals with your preferences, budget and location to recommend activities that suit you, while introducing new experiences to explore.",
+        "alt": "Pick for me interface showing a karaoke venue, price, energy level and accept or skip controls"
+      },
+      {
+        "src": "/station-content/tides/discounts.webp",
+        "width": 1819,
+        "height": 909,
+        "label": "Claim a deal",
+        "caption": "Seamless claiming, secure redemption",
+        "detail": "I built the complete coupon journey, from claiming an offer to redeeming it at the venue using a QR code or short code. Server-side validation and access controls guard against duplicate claims, reused coupons and unauthorised redemption, while enforcing offer limits to prevent abuse.",
+        "alt": "Discount feed with escape room online codes and golf coupons showing discounts and availability"
+      },
+      {
+        "src": "/station-content/tides/vendor.webp",
+        "width": 1189,
+        "height": 872,
+        "label": "Behind the counter",
+        "caption": "Built for the people running the venue.",
+        "detail": "Partners set deal types, schedules, limits and terms, with a customer preview. Their dashboard also tracks arrivals and redemptions.",
+        "alt": "Vendor deal editor with percentage, dollar, set-price and special offers, scheduling, coupon limits and a customer preview"
+      }
+    ],
+    "story": [
+      {
+        "title": "What Tides does",
+        "body": "Tides is an activity-discovery and deals platform for Melbourne and Sydney. People find things to do through maps, personalised picks and venue offers. Businesses use it to fill quieter hours with discounts they control, while customers pay the venue directly. The partner model uses a flat fee rather than taking commission on sales."
+      },
+      {
+        "title": "What I built",
+        "body": "I designed and implemented the consumer web and mobile experiences, vendor dashboard, admin portal and shared backend. That includes account flows, venue discovery, deal creation, coupon claiming and redemption, plus the tools to approve partners and manage listings. Vendors can set offer schedules and limits, preview deals, and review planned arrivals and redemption results."
+      },
+      {
+        "title": "The engineering behind the experience",
+        "body": "Pick for Me ranks venues using preferences, distance, opening hours and signals from swipes, saves and claims. PostgreSQL functions handle coupon rules on the server. I also built reusable agent workflows for venue research and data validation, alongside Docker-backed local development and versioned SQL migrations to support repeatable testing before production changes."
+      }
+    ],
+    "capabilities": [
+      {
+        "title": "Product & interfaces",
+        "detail": "Web, mobile, maps and vendor operations.",
+        "tools": [
+          "React",
+          "React Native",
+          "TypeScript",
+          "Expo",
+          "HTML / CSS",
+          "Leaflet"
+        ]
+      },
+      {
+        "title": "Backend & delivery",
+        "detail": "Server-side coupon logic, access policies and repeatable local environments.",
+        "tools": [
+          "PostgreSQL / SQL",
+          "Supabase",
+          "Docker",
+          "Edge Functions",
+          "Vercel",
+          "Expo EAS"
+        ]
+      },
+      {
+        "title": "Agentic workflows & data",
+        "detail": "Reusable research skills, structured context, Python data validation and migration review workflows.",
+        "tools": [
+          "Agent instructions",
+          "Python",
+          "Git / GitHub",
+          "Personalisation",
+          "Analytics"
+        ]
+      }
+    ],
+    "leadership": "Having built everything implemented to date, I now lead 1–2 technical teammates within a wider Tides team of approximately 10. My role spans product decisions, architecture and implementation, connecting the customer experience with the tools our venue partners need.",
+    "featureSections": [],
+    "previewImage": "/station-content/tides/billboard-current.webp",
+    "pending": false
+  },
+  "bacsa": {
+    "kind": "project",
+    "title": "Biotechnology & CS Association",
+    "tagline": "Vice President of Computer Science · University of Toronto",
+    "meta": "Sep 2025 — Present",
+    "stack": [
+      "Python",
+      "Biopython",
+      "OpenCV",
+      "Google Gemini API",
+      "Event Operations",
+      "Sponsorship"
+    ],
+    "body": "I lead BACSA’s Computer Science department at the University of Toronto, managing 10+ members and coordinating with six other departments on technical programming and events. As Director of Hackathon, I led BACSA Hacks, one of Toronto’s largest bioinformatics hackathons, with 100+ signups. I led sponsor outreach and partnership coordination to secure support from Major League Hacking and Google Gemini, including Gemini API access for participants, alongside designing forensic challenges and teaching a hands-on workshop.",
+    "links": [
+      {
+        "label": "BACSA Website",
+        "url": "https://www.bacsauoft.ca/"
+      },
+      {
+        "label": "Challenge resources · GitHub",
+        "url": "https://github.com/Abish-27/BACSAHacks-ClosedChallenge"
+      },
+      {
+        "label": "BACSA Hacks · Devpost",
+        "url": "https://bacsa-hacks26.devpost.com/"
+      }
+    ],
+    "images": [
+      {
+        "src": "/station-content/bacsa/bacsahacks.jpeg",
+        "caption": "Hosting the hackathon",
+        "detail": "Introducing the event and walking participants through the schedule.",
+        "alt": "Abish at the lectern presenting the hackathon schedule"
+      },
+      {
+        "src": "/station-content/bacsa/bacsa2.jpeg",
+        "caption": "Opening ceremony",
+        "detail": "The group gathered at the start of the Forensics & Biotech Hackathon.",
+        "alt": "Hackathon participants gathered for an opening-ceremony group photo"
+      },
+      {
+        "src": "/station-content/bacsa/bacsa3.jpeg",
+        "caption": "A crime scene built for testing",
+        "detail": "I designed a simulated crime scene with DNA and fingerprint samples so students could test their forensic models and identify a suspect.",
+        "alt": "Simulated crime scene with caution tape and forensic evidence samples arranged on classroom desks"
+      },
+      {
+        "src": "/station-content/bacsa/fingerprint-workshop.webp",
+        "caption": "Teaching fingerprint analysis",
+        "detail": "I led a workshop on matching crime-scene fingerprints using OpenCV (cv2), ORB feature detection and brute-force descriptor matching.",
+        "alt": "Students attending the fingerprint-analysis workshop led by Abish"
+      }
+    ],
+    "featuresTitle": "Leadership Work",
+    "featureSections": [
+      {
+        "title": "Vice President, Computer Science",
+        "items": [
+          {
+            "label": "May 2026 - Present",
+            "detail": "Overseeing the CS department, managing a team of 10+, and coordinating with 6 other departments across BACSA."
+          },
+          {
+            "label": "Technical programming",
+            "detail": "Coordinate interdisciplinary workshops and flagship events across computer science, biotechnology and the association’s other departments."
+          }
+        ]
+      },
+      {
+        "title": "Director of Hackathon",
+        "items": [
+          {
+            "label": "Sep 2025 - May 2026",
+            "detail": "Led end-to-end planning and execution of BACSA Hacks, one of Toronto’s largest bioinformatics hackathons, with 100+ signups."
+          },
+          {
+            "label": "Challenge design",
+            "detail": "Designed DNA sequence-analysis and fingerprint-identification challenges using Python, Biopython and OpenCV."
+          },
+          {
+            "label": "Operations",
+            "detail": "Owned logistics, budgeting, marketing, sponsorship packages, and event operations."
+          },
+          {
+            "label": "Sponsorships & partnerships",
+            "detail": "Led targeted sponsor outreach, prepared sponsorship packages and coordinated with Major League Hacking (MLH) and Google Gemini to secure event support and Gemini API access for participants. Also recruited judges and industry mentors through industry outreach."
+          },
+          {
+            "label": "Hands-on forensics",
+            "detail": "Led a fingerprint-analysis workshop using OpenCV, ORB features and brute-force matching, and designed a simulated crime scene with DNA and fingerprint evidence for students to test their models and identify a suspect."
+          }
+        ]
+      },
+      {
+        "title": "Closed Challenge Resources",
+        "items": [
+          {
+            "label": "Starter code & evidence formats",
+            "detail": "Created starter resources for fingerprint matching and DNA analysis, with BMP fingerprint images and FASTA DNA sequences so teams had a common starting point."
+          },
+          {
+            "label": "Reasoning under uncertainty",
+            "detail": "Designed the challenge around a forensic support system that ranks suspects, reports confidence scores and explains its conclusions. The brief encouraged teams to improve on the starter code and handle noisier evidence."
+          }
+        ]
+      }
+    ],
+    "id": "bacsa",
+    "name": "BACSA",
+    "category": "Student leadership",
+    "summary": "Leading BACSA’s CS team of 10+ at UofT. Organised BACSA Hacks with 100+ signups, secured MLH sponsorship, and designed hands-on forensic computing challenges.",
+    "previewImage": "/station-content/bacsa/billboard-preview.webp",
+    "pending": false,
+    "galleryLayout": "collage",
+    "metrics": [
+      {
+        "value": "100+",
+        "label": "hackathon signups"
+      },
+      {
+        "value": "10+",
+        "label": "team members managed"
+      },
+      {
+        "value": "6",
+        "label": "other departments coordinated with"
+      }
+    ]
+  },
+  "mindgate": {
+    "kind": "project",
+    "title": "Mindgate Solutions",
+    "tagline": "Java Software Developer Intern · Mindgate Solutions · Mumbai",
+    "meta": "Jul 2023 — Aug 2023",
+    "stack": [
+      "Java",
+      "JSP",
+      "HTML/CSS",
+      "MySQL",
+      "SQL"
+    ],
+    "body": "During my internship at Mindgate Solutions, I built an internal banking administration portal using Java, JSP and MySQL. I worked across the interface, server-side logic and relational database to help bank staff manage customer and operational records.",
+    "featuresTitle": "Internship Work",
+    "featureSections": [
+      {
+        "title": "Bank Admin Portal",
+        "items": [
+          {
+            "label": "Java & JSP",
+            "detail": "Built full-stack portal features with Java/JSP and HTML/CSS interfaces for bank staff."
+          },
+          {
+            "label": "Relational data",
+            "detail": "Connected the application to MySQL for retrieving and updating customer and operational records across relational tables."
+          },
+          {
+            "label": "CRUD workflows",
+            "detail": "Implemented workflows for creating, reading, updating and deleting records through the admin portal."
+          }
+        ]
+      }
+    ],
+    "images": [
+      {
+        "src": "/station-content/mindgate/portal-1.webp",
+        "caption": "Managing records",
+        "detail": "The portal’s table view, with controls for editing and deleting records.",
+        "alt": "Photograph of the banking portal table showing records and edit and delete controls"
+      },
+      {
+        "src": "/station-content/mindgate/portal-2.webp",
+        "caption": "Entering information",
+        "detail": "A data-entry form connected to the portal’s database-backed workflow.",
+        "alt": "Photograph of the banking portal showing a record-entry form and database table"
+      }
+    ],
+    "id": "mindgate",
+    "name": "Mindgate Internship",
+    "category": "Software development internship",
+    "summary": "Built a Java/JSP banking admin portal with MySQL-backed workflows for customer and operational records.",
+    "links": [],
+    "previewImage": "/station-content/mindgate/billboard-preview.webp",
+    "pending": false,
+    "role": "Java Software Developer Intern",
+    "portalPurpose": "A web-based workspace for bank employees to create, retrieve, update and delete records through a connected frontend and database.",
+    "layers": [
+      {
+        "title": "The interface",
+        "tools": "HTML / CSS · JSP",
+        "detail": "Developed HTML/CSS interfaces integrated with JSP to present forms and records to bank employees."
+      },
+      {
+        "title": "The application logic",
+        "tools": "Java · JSP",
+        "detail": "Implemented server-side CRUD functionality and connected interface actions to record retrieval and updates."
+      },
+      {
+        "title": "The data layer",
+        "tools": "MySQL · SQL",
+        "detail": "Integrated SQL connectivity and queries for managing customer and operational information across relational tables."
+      }
+    ],
+    "practice": [
+      {
+        "label": "Working with a team",
+        "title": "Learning alongside senior developers",
+        "detail": "Collaborated with senior developers on full-stack features, gaining experience in a professional development environment while adapting to unfamiliar tools and working across application layers."
+      },
+      {
+        "label": "Handling banking data",
+        "title": "Security as part of the workflow",
+        "detail": "Worked on secure data operations and encryption measures to help protect sensitive information during transmission and storage."
+      }
+    ]
+  },
+  "uoft": {
+    "kind": "project",
+    "title": "University of Toronto",
+    "tagline": "BSc · Computer Science Specialist & Cognitive Science Major · ASIP Co-op",
+    "meta": "Sep 2024 — May 2028",
+    "body": "Pursuing a BSc as a Computer Science Specialist and Cognitive Science Major (Computational stream) at the University of Toronto. Dean’s List Scholar (2025); CGPA: 3.57. Enrolled in the Arts & Science Internship Program (ASIP) co-op.",
+    "coursework": [
+      {
+        "group": "Computer Science",
+        "sections": [
+          {
+            "status": "In progress",
+            "items": [
+              [
+                "CSC404H1",
+                "Introduction to Video Game Design"
+              ],
+              [
+                "CSC369H1",
+                "Operating Systems"
+              ],
+              [
+                "CSC304H1",
+                "Algorithmic Game Theory"
+              ],
+              [
+                "CSC301H1",
+                "Introduction to Software Engineering"
+              ]
+            ]
+          },
+          {
+            "status": "Completed",
+            "items": [
+              [
+                "CSC384H1",
+                "Introduction to Artificial Intelligence"
+              ],
+              [
+                "CSC311H1",
+                "Introduction to Machine Learning"
+              ],
+              [
+                "CSC263H1",
+                "Data Structures & Analysis"
+              ],
+              [
+                "CSC258H1",
+                "Computer Organization"
+              ],
+              [
+                "CSC236H1",
+                "Introduction to the Theory of Computation"
+              ],
+              [
+                "CSC209H1",
+                "Software Tools & Systems Programming"
+              ],
+              [
+                "CSC207H1",
+                "Software Design"
+              ],
+              [
+                "CSC111H1",
+                "Foundations of Computer Science II"
+              ],
+              [
+                "CSC110Y1",
+                "Foundations of Computer Science I"
+              ]
+            ]
+          },
+          {
+            "status": "Transfer credit",
+            "items": [
+              [
+                "CSC1***",
+                "Computer Science transfer credit from IB Computer Science Higher Level"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "group": "Cognitive Science / Psychology / Philosophy",
+        "sections": [
+          {
+            "status": "In progress",
+            "items": [
+              [
+                "COG403H1",
+                "Seminar in Cognitive Science"
+              ],
+              [
+                "COG345H1",
+                "Cognitive Science and Society"
+              ],
+              [
+                "PHL342H1",
+                "Minds & Machines"
+              ],
+              [
+                "COG260H1",
+                "Data Computation and Mind"
+              ]
+            ]
+          },
+          {
+            "status": "Completed",
+            "items": [
+              [
+                "PSY290H1",
+                "Behavioural Neuroscience"
+              ],
+              [
+                "PSY270H1",
+                "Introduction to Cognitive Psychology"
+              ],
+              [
+                "COG250Y1",
+                "Cognitive Science"
+              ],
+              [
+                "PSY100H1",
+                "Introduction to Psychology"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "group": "Statistics / Mathematics",
+        "sections": [
+          {
+            "status": "Completed",
+            "items": [
+              [
+                "STA237H1",
+                "Probability, Statistics and Data Analysis I"
+              ],
+              [
+                "MAT235Y1",
+                "Multivariable Calculus"
+              ],
+              [
+                "MAT223H1",
+                "Linear Algebra I"
+              ],
+              [
+                "MAT137Y1",
+                "Calculus with Proofs"
+              ],
+              [
+                "STA130H1",
+                "Statistical Reasoning"
+              ]
+            ]
+          },
+          {
+            "status": "Transfer credit",
+            "items": [
+              [
+                "MAT1***",
+                "Mathematics transfer credit from IB Mathematics: Analysis and Approaches Higher Level"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "group": "Other / Professional Development",
+        "sections": [
+          {
+            "status": "In progress",
+            "items": [
+              [
+                "PDC321H1",
+                "Arts & Science Internship Program"
+              ],
+              [
+                "PDC320H1",
+                "Arts & Science Internship Program"
+              ]
+            ]
+          },
+          {
+            "status": "Completed",
+            "items": [
+              [
+                "PDC221H1",
+                "Arts & Science Internship Program: Essential Skills for ASIP Success"
+              ],
+              [
+                "PDC220H1",
+                "Arts & Science Internship Program: Maximizing Your Experience"
+              ],
+              [
+                "PHY199H1",
+                "Dark Matter and Dark Energy"
+              ],
+              [
+                "POL101H1",
+                "The Real World of Politics: An Introduction"
+              ]
+            ]
+          },
+          {
+            "status": "Transfer credit",
+            "items": [
+              [
+                "PHY1***",
+                "Two Physics transfer credits from IB Physics Higher Level"
+              ]
+            ]
+          }
+        ]
+      }
+    ],
+    "id": "uoft",
+    "name": "UofT",
+    "category": "University education",
+    "summary": "University of Toronto CS Specialist and Cognitive Science student, ASIP co-op, Dean's List Scholar, with coursework mapped by subject.",
+    "stack": [],
+    "images": [],
+    "links": [],
+    "featureSections": [
+      {
+        "title": "Computer Science",
+        "items": [
+          {
+            "label": "CSC404H1",
+            "detail": "Introduction to Video Game Design (In progress)"
+          },
+          {
+            "label": "CSC369H1",
+            "detail": "Operating Systems (In progress)"
+          },
+          {
+            "label": "CSC304H1",
+            "detail": "Algorithmic Game Theory (In progress)"
+          },
+          {
+            "label": "CSC301H1",
+            "detail": "Introduction to Software Engineering (In progress)"
+          },
+          {
+            "label": "CSC384H1",
+            "detail": "Introduction to Artificial Intelligence (Completed)"
+          },
+          {
+            "label": "CSC311H1",
+            "detail": "Introduction to Machine Learning (Completed)"
+          },
+          {
+            "label": "CSC263H1",
+            "detail": "Data Structures & Analysis (Completed)"
+          },
+          {
+            "label": "CSC258H1",
+            "detail": "Computer Organization (Completed)"
+          },
+          {
+            "label": "CSC236H1",
+            "detail": "Introduction to the Theory of Computation (Completed)"
+          },
+          {
+            "label": "CSC209H1",
+            "detail": "Software Tools & Systems Programming (Completed)"
+          },
+          {
+            "label": "CSC207H1",
+            "detail": "Software Design (Completed)"
+          },
+          {
+            "label": "CSC111H1",
+            "detail": "Foundations of Computer Science II (Completed)"
+          },
+          {
+            "label": "CSC110Y1",
+            "detail": "Foundations of Computer Science I (Completed)"
+          },
+          {
+            "label": "CSC1***",
+            "detail": "Computer Science transfer credit from IB Computer Science Higher Level (Transfer credit)"
+          }
+        ]
+      },
+      {
+        "title": "Cognitive Science / Psychology / Philosophy",
+        "items": [
+          {
+            "label": "COG403H1",
+            "detail": "Seminar in Cognitive Science (In progress)"
+          },
+          {
+            "label": "COG345H1",
+            "detail": "Cognitive Science and Society (In progress)"
+          },
+          {
+            "label": "PHL342H1",
+            "detail": "Minds & Machines (In progress)"
+          },
+          {
+            "label": "COG260H1",
+            "detail": "Data Computation and Mind (In progress)"
+          },
+          {
+            "label": "PSY290H1",
+            "detail": "Behavioural Neuroscience (Completed)"
+          },
+          {
+            "label": "PSY270H1",
+            "detail": "Introduction to Cognitive Psychology (Completed)"
+          },
+          {
+            "label": "COG250Y1",
+            "detail": "Cognitive Science (Completed)"
+          },
+          {
+            "label": "PSY100H1",
+            "detail": "Introduction to Psychology (Completed)"
+          }
+        ]
+      },
+      {
+        "title": "Statistics / Mathematics",
+        "items": [
+          {
+            "label": "STA237H1",
+            "detail": "Probability, Statistics and Data Analysis I (Completed)"
+          },
+          {
+            "label": "MAT235Y1",
+            "detail": "Multivariable Calculus (Completed)"
+          },
+          {
+            "label": "MAT223H1",
+            "detail": "Linear Algebra I (Completed)"
+          },
+          {
+            "label": "MAT137Y1",
+            "detail": "Calculus with Proofs (Completed)"
+          },
+          {
+            "label": "STA130H1",
+            "detail": "Statistical Reasoning (Completed)"
+          },
+          {
+            "label": "MAT1***",
+            "detail": "Mathematics transfer credit from IB Mathematics: Analysis and Approaches Higher Level (Transfer credit)"
+          }
+        ]
+      },
+      {
+        "title": "Other / Professional Development",
+        "items": [
+          {
+            "label": "PDC321H1",
+            "detail": "Arts & Science Internship Program (In progress)"
+          },
+          {
+            "label": "PDC320H1",
+            "detail": "Arts & Science Internship Program (In progress)"
+          },
+          {
+            "label": "PDC221H1",
+            "detail": "Arts & Science Internship Program: Essential Skills for ASIP Success (Completed)"
+          },
+          {
+            "label": "PDC220H1",
+            "detail": "Arts & Science Internship Program: Maximizing Your Experience (Completed)"
+          },
+          {
+            "label": "PHY199H1",
+            "detail": "Dark Matter and Dark Energy (Completed)"
+          },
+          {
+            "label": "POL101H1",
+            "detail": "The Real World of Politics: An Introduction (Completed)"
+          },
+          {
+            "label": "PHY1***",
+            "detail": "Two Physics transfer credits from IB Physics Higher Level (Transfer credit)"
+          }
+        ]
+      }
+    ],
+    "pending": false,
+    "overviewItems": [
+      "BSc, Computer Science Specialist & Cognitive Science Major (Computational stream)",
+      "Dean’s List Scholar (2025)",
+      "CGPA: 3.57",
+      "Arts & Science Internship Program (ASIP) co-op"
+    ],
+    "previewImage": "/station-content/uoft/campus-billboard.webp"
+  },
+  "graviton": {
+    "kind": "project",
+    "title": "Graviton",
+    "tagline": "Play as Graviton Bob and bend gravity to survive a maze of hostile particles.",
+    "meta": "Godot Game Jam 80 · Top 20% globally",
+    "stack": [
+      "Godot",
+      "GDScript"
+    ],
+    "body": "Graviton is a maze survival game where you play as Graviton Bob, a little blob with one job: reach the end without dying. Instead of moving normally, you use the arrow keys to shift gravity around you. That changes how you fall, dodge, weave through routes, and deal with particles floating nearby.",
+    "featureSections": [
+      {
+        "title": "How It Plays",
+        "items": [
+          {
+            "label": "Arrow keys",
+            "detail": "Control the direction of gravity around Graviton Bob."
+          },
+          {
+            "label": "Maze routing",
+            "detail": "Find paths through obstacles by changing how you move through the space."
+          },
+          {
+            "label": "Survival",
+            "detail": "Reach the end while avoiding particle collisions that can ruin a run."
+          }
+        ]
+      },
+      {
+        "title": "Controlled Chaos",
+        "items": [
+          {
+            "label": "Particle reactions",
+            "detail": "Different enemies react differently when they touch you, including bouncing, exploding, and stabbing."
+          },
+          {
+            "label": "Theme fit",
+            "detail": "Gravity affects both the player and nearby particles, creating chaos that feels unpredictable but still learnable."
+          },
+          {
+            "label": "Route planning",
+            "detail": "The best path is not always obvious. You have to read the room, change gravity, and commit."
+          }
+        ]
+      }
+    ],
+    "url": "https://abush27.itch.io/graviton",
+    "playLabel": "Play on itch.io",
+    "id": "graviton",
+    "name": "Graviton",
+    "category": "Physics Game",
+    "summary": "Godot game where Graviton Bob shifts gravity to route through a maze and survive hostile particle reactions.",
+    "images": [
+      {
+        "src": "/station-content/graviton/graviton.png",
+        "caption": "Graviton"
+      },
+      {
+        "src": "/station-content/graviton/graviton2.png",
+        "caption": "Graviton"
+      }
+    ],
+    "links": [
+      {
+        "label": "Play game",
+        "url": "https://abush27.itch.io/graviton"
+      }
+    ],
+    "previewImage": "/station-content/graviton/billboard-preview.webp",
+    "pending": false
+  },
+  "volunteering": {
+    "kind": "list",
+    "items": [
+      {
+        "title": "Himalayan Global Concern",
+        "subtitle": "Fundraiser & Volunteer · UWCSEA",
+        "meta": "Singapore & Kathmandu, Nepal · Aug 2022–May 2024",
+        "body": "Through UWCSEA’s Himalayan Global Concern, I hosted fundraising events including Jazz for Nepal, alongside merchandise sales and other initiatives that helped raise over $10,000 collectively for Shree Mangal DVIP School in Kathmandu. I also brought donated equipment, including older Mac computers, to the school. During an in-person volunteering visit, I taught classes, helped with school administration and organisational tasks, and assisted staff with day-to-day work.",
+        "images": [
+          {
+            "src": "/station-content/volunteering/nepal-city.webp",
+            "caption": "Kathmandu, Nepal",
+            "alt": "City view through trees with prayer flags in the foreground"
+          },
+          {
+            "src": "/station-content/volunteering/nepal-visit.webp",
+            "caption": "Photographs from the Nepal visit",
+            "alt": "A stupa and prayer flags framed by street buildings and visitors"
+          }
+        ]
+      },
+      {
+        "title": "Qifa Primary School",
+        "subtitle": "Student Volunteer · After-School Childcare Service",
+        "meta": "Singapore · Aug 2022–May 2024",
+        "body": "Volunteered with primary-school-aged children at an after-school childcare service associated with Qifa Primary School. I organised weekly games, interactive sessions and group activities, developing communication, collaboration and activity-management skills through regular volunteering.",
+        "images": [
+          {
+            "src": "/station-content/volunteering/qifa-blocks.webp",
+            "caption": "Building and group activities",
+            "alt": "A student with a tower of yellow building blocks at an activity table"
+          },
+          {
+            "src": "/station-content/volunteering/qifa-art.webp",
+            "caption": "Creative play",
+            "alt": "Colourful modelling clay creations on a classroom activity table"
+          }
+        ]
+      }
+    ],
+    "id": "volunteering",
+    "name": "Volunteering",
+    "title": "Volunteering",
+    "category": "Community service",
+    "summary": "Weekly childcare volunteering at Qifa Primary School in Singapore, and collective fundraising of $10K+ for a nonprofit boarding school in Nepal.",
+    "body": "During my time at UWCSEA, I volunteered in after-school childcare in Singapore and supported school fundraising through Himalayan Global Concern. Both commitments combined regular community involvement with planning activities and working with others.",
+    "stack": [],
+    "images": [
+      {
+        "src": "/station-content/volunteering/nepal-city.webp",
+        "caption": "Kathmandu, Nepal",
+        "alt": "City view through trees with prayer flags in the foreground"
+      },
+      {
+        "src": "/station-content/volunteering/nepal-visit.webp",
+        "caption": "Photographs from the Nepal visit",
+        "alt": "A stupa and prayer flags framed by street buildings and visitors"
+      },
+      {
+        "src": "/station-content/volunteering/qifa-blocks.webp",
+        "caption": "Building and group activities",
+        "alt": "A student with a tower of yellow building blocks at an activity table"
+      },
+      {
+        "src": "/station-content/volunteering/qifa-art.webp",
+        "caption": "Creative play",
+        "alt": "Colourful modelling clay creations on a classroom activity table"
+      }
+    ],
+    "links": [],
+    "featureSections": [
+      {
+        "title": "Himalayan Global Concern",
+        "items": [
+          {
+            "label": "Fundraiser & Volunteer · UWCSEA",
+            "detail": "Through UWCSEA’s Himalayan Global Concern, I hosted fundraising events including Jazz for Nepal, alongside merchandise sales and other initiatives that helped raise over $10,000 collectively for Shree Mangal DVIP School in Kathmandu. I also brought donated equipment, including older Mac computers, to the school. During an in-person volunteering visit, I taught classes, helped with school administration and organisational tasks, and assisted staff with day-to-day work."
+          }
+        ]
+      },
+      {
+        "title": "Qifa Primary School",
+        "items": [
+          {
+            "label": "Student Volunteer · After-School Childcare Service",
+            "detail": "Volunteered with primary-school-aged children at an after-school childcare service associated with Qifa Primary School. I organised weekly games, interactive sessions and group activities, developing communication, collaboration and activity-management skills through regular volunteering."
+          }
+        ]
+      }
+    ],
+    "previewImage": "/station-content/volunteering/nepal-visit-preview.webp",
+    "pending": false,
+    "meta": "Aug 2022–May 2024 · Singapore & Nepal",
+    "tagline": "Childcare volunteering and community fundraising through UWCSEA.",
+    "communityGroups": [
+      {
+        "title": "Himalayan Global Concern",
+        "role": "Fundraiser & Volunteer · UWCSEA",
+        "meta": "Singapore & Kathmandu, Nepal · Aug 2022–May 2024",
+        "body": "Through UWCSEA’s Himalayan Global Concern, I hosted fundraising events including Jazz for Nepal, alongside merchandise sales and other initiatives that helped raise over $10,000 collectively for Shree Mangal DVIP School in Kathmandu. I also brought donated equipment, including older Mac computers, to the school. During an in-person volunteering visit, I taught classes, helped with school administration and organisational tasks, and assisted staff with day-to-day work.",
+        "fact": {
+          "value": "$10K+",
+          "label": "raised collectively for the school"
+        },
+        "images": [
+          {
+            "src": "/station-content/volunteering/nepal-city.webp",
+            "caption": "Kathmandu, Nepal",
+            "alt": "City view through trees with prayer flags in the foreground"
+          },
+          {
+            "src": "/station-content/volunteering/nepal-visit.webp",
+            "caption": "Photographs from the Nepal visit",
+            "alt": "A stupa and prayer flags framed by street buildings and visitors"
+          }
+        ]
+      },
+      {
+        "title": "Qifa Primary School",
+        "role": "Student Volunteer · After-School Childcare Service",
+        "meta": "Singapore · Aug 2022–May 2024",
+        "body": "Volunteered with primary-school-aged children at an after-school childcare service associated with Qifa Primary School. I organised weekly games, interactive sessions and group activities, developing communication, collaboration and activity-management skills through regular volunteering.",
+        "fact": {
+          "value": "Weekly",
+          "label": "activities, games & group sessions"
+        },
+        "images": [
+          {
+            "src": "/station-content/volunteering/qifa-blocks.webp",
+            "caption": "Building and group activities",
+            "alt": "A student with a tower of yellow building blocks at an activity table"
+          },
+          {
+            "src": "/station-content/volunteering/qifa-art.webp",
+            "caption": "Creative play",
+            "alt": "Colourful modelling clay creations on a classroom activity table"
+          }
+        ]
+      }
+    ]
+  },
+  "uwc": {
+    "kind": "list",
+    "items": [
+      {
+        "title": "United World College of South East Asia (UWCSEA)",
+        "subtitle": "IB Diploma · Grades 11–12 · Singapore",
+        "meta": "2022–2024",
+        "extra": "41/45",
+        "body": "\n            <span class=\"level-block\">\n              <strong class=\"level-label level-hl\">Higher Level</strong>\n              Mathematics: Analysis and Approaches, Computer Science, and Physics\n            </span>\n            <span class=\"level-block\">\n              <strong class=\"level-label level-sl\">Standard Level</strong>\n              Business Management, French B, and Language and Literature\n            </span>"
+      },
+      {
+        "title": "Overseas Family School (OFS)",
+        "subtitle": "IGCSE · Grades 9–10 · Singapore",
+        "meta": "2020–2022",
+        "extra": "7 A*s",
+        "body": "Completed the IGCSE programme with <strong class=\"result-highlight\">seven A* grades</strong>. Received the <strong>Principal’s Award</strong> in both Grade 9 and Grade 10."
+      },
+      {
+        "title": "Extracurricular Activities",
+        "subtitle": "UWCSEA · Singapore",
+        "meta": "Student Life",
+        "body": "\n            <span class=\"activity-grid\">\n              <span class=\"activity-chip activity-sport\"><strong>Varsity Badminton</strong><small>School team</small></span>\n              <span class=\"activity-chip activity-leadership\"><strong>Psychology Society</strong><small>Executive</small></span>\n              <span class=\"activity-chip activity-academic\"><strong>Model United Nations</strong><small>Club member · Multiple conferences</small></span>\n              <span class=\"activity-chip activity-sport\"><strong>Cross Country</strong><small>School team</small></span>\n              <span class=\"activity-chip activity-creative\"><strong>Percussion Ensemble</strong><small>Ensemble member</small></span>\n            </span>"
+      },
+      {
+        "title": "Community Service & Volunteering",
+        "subtitle": "Singapore & Nepal",
+        "meta": "Service",
+        "stationLink": {
+          "stationId": "education",
+          "label": "Continue to the VOL station"
+        },
+        "body": "\n            <span class=\"service-entry\">\n              <strong>Qifa Primary School</strong>\n              <span>Supported an after-school childcare service for primary-school students in Singapore.</span>\n            </span>\n            <span class=\"service-entry\">\n              <strong>Himalayan Global Concern</strong>\n              <span>Helped raise funds for Shree Mangal DVIP School, supporting underprivileged youth in Nepal.</span>\n            </span>"
+      }
+    ],
+    "id": "uwc",
+    "name": "UWC High School",
+    "title": "UWC High School",
+    "category": "IB Diploma",
+    "summary": "IB Diploma at UWCSEA in Singapore, with higher-level Mathematics, Computer Science, and Physics.",
+    "body": "Completed the IB Diploma at UWCSEA in Singapore with 41/45 points, alongside school teams, student societies and the percussion ensemble.",
+    "stack": [],
+    "images": [
+      {
+        "src": "/station-content/uwc/campus.webp",
+        "caption": "UWCSEA campus in Singapore",
+        "alt": "UWCSEA campus courtyard with gardens, school buildings and a white canopy"
+      }
+    ],
+    "links": [],
+    "featureSections": [
+      {
+        "title": "Higher Level subjects",
+        "items": [
+          {
+            "label": "Mathematics: Analysis and Approaches",
+            "detail": ""
+          },
+          {
+            "label": "Computer Science",
+            "detail": ""
+          },
+          {
+            "label": "Physics",
+            "detail": ""
+          }
+        ]
+      },
+      {
+        "title": "Standard Level subjects",
+        "items": [
+          {
+            "label": "Business Management",
+            "detail": ""
+          },
+          {
+            "label": "French B",
+            "detail": ""
+          },
+          {
+            "label": "Language and Literature",
+            "detail": ""
+          }
+        ]
+      },
+      {
+        "title": "Extracurricular Activities",
+        "items": [
+          {
+            "label": "Varsity Badminton",
+            "detail": "School team."
+          },
+          {
+            "label": "Psychology Society",
+            "detail": "Executive."
+          },
+          {
+            "label": "Model United Nations",
+            "detail": "Club member; participated in multiple conferences."
+          },
+          {
+            "label": "Cross Country",
+            "detail": "School team."
+          },
+          {
+            "label": "Percussion Ensemble",
+            "detail": "Ensemble member."
+          }
+        ]
+      }
+    ],
+    "pending": false,
+    "meta": "2022–2024 · IB Diploma: 41/45",
+    "previewImage": "/station-content/uwc/campus.webp",
+    "location": "Singapore",
+    "galleryLayout": "compact",
+    "tagline": "United World College of South East Asia · IB Diploma"
+  }
+}

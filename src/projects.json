@@ -1,0 +1,813 @@
+[
+  {
+    "id": "neuronorth",
+    "name": "NeuroNorth",
+    "title": "NeuroNorth",
+    "kind": "project",
+    "category": "EEG communication · Applied AI",
+    "summary": "A hands-free speller that combines visual EEG targets, head gestures, and local language prediction, with agent demos for email, calendars, and browsing.",
+    "tagline": "A hands-free speller built around visual focus and head gestures.",
+    "meta": "Hack the North 2026 · Four-person team · BCI prototype",
+    "stack": [
+      "Python",
+      "BrainFlow",
+      "NumPy",
+      "SciPy",
+      "NeuroPawn Knight",
+      "SSVEP",
+      "CCA / TRCA",
+      "GPT-2",
+      "OpenAI",
+      "Composio",
+      "Browserbase"
+    ],
+    "body": "NeuroNorth explores an alternative to typing and speaking: focus on an on-screen target to select a group of letters, then use head gestures to navigate and accept suggestions. I built the language-prediction system to turn these ambiguous selections into text and connected it to AI agents for everyday computer tasks.",
+    "links": [
+      {
+        "label": "Devpost",
+        "url": "https://devpost.com/software/neuro-north"
+      },
+      {
+        "label": "GitHub",
+        "url": "https://github.com/ruyot/neuro-north"
+      },
+      {
+        "label": "Agent demo",
+        "url": "https://www.youtube.com/watch?v=roj0jOIGh0E"
+      },
+      {
+        "label": "Browser demo",
+        "url": "https://youtu.be/7N10LsEMGek"
+      }
+    ],
+    "images": [
+      {
+        "src": "/projects/neuronorth/speller-interface.webp",
+        "caption": "The speller interface",
+        "alt": "NeuroNorth speller with two striped visual targets, letter ranges, head-gesture controls, word suggestions, and a selection progress bar.",
+        "detail": "Two visual targets select letter ranges. Suggestions appear above and below; the side controls switch ranges and finish words."
+      },
+      {
+        "src": "/projects/neuronorth/medium.png",
+        "caption": "The EEG prototype",
+        "alt": "NeuroNorth EEG headset and wiring on a table in front of a laptop.",
+        "detail": "NeuroPawn Knight hardware captures the EEG signal and head movements used by the interface."
+      }
+    ],
+    "previewImage": "/projects/neuronorth/billboard-preview.webp",
+    "pending": false,
+    "pipeline": [
+      {
+        "title": "Read the selection",
+        "detail": "Visual focus selects letter ranges from EEG responses; head movements handle navigation and autocomplete.",
+        "tools": "BrainFlow · NumPy · SSVEP · CCA / TRCA"
+      },
+      {
+        "title": "Resolve the words",
+        "detail": "Dictionary constraints and a local language model turn ambiguous ranges into word and sentence suggestions.",
+        "tools": "Prefix trie · Local GPT-2 · Beam search"
+      },
+      {
+        "title": "Act on the text",
+        "detail": "The hackathon demos use OpenAI to interpret requests, Composio to create Google Calendar events and Gmail drafts, and Browserbase for browser actions. This cloud action layer is separate from the local speller’s word prediction.",
+        "tools": "OpenAI · Composio · Browserbase"
+      }
+    ],
+    "engineeringNotes": [
+      {
+        "label": "Interaction design",
+        "title": "Head gestures complete the controls.",
+        "detail": "The headset’s IMU maps left to cycling ranges, right to ending a word, and up/down to the two autocomplete suggestions. A keyboard-and-mouse mode lets the same speller run without a headset."
+      },
+      {
+        "label": "Reliability and tradeoffs",
+        "title": "Keep uncertainty through the pipeline.",
+        "detail": "Matching validation sessions estimate range uncertainty for the language decoder. The live UI rejects selections affected by dropped display frames. A lightweight bigram mode offers an alternative when the stronger GPT-2 decoder adds too much latency."
+      }
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=WwR-skJ_R5Q",
+      "embedUrl": "https://www.youtube-nocookie.com/embed/WwR-skJ_R5Q"
+    },
+    "technicalSections": [
+      {
+        "title": "Decoding the NeuroPawn signal",
+        "items": [
+          {
+            "label": "SSVEP + BrainFlow",
+            "detail": "BrainFlow reads EEG from the NeuroPawn Knight. Each visual target oscillates at a known frequency; its response in the EEG identifies the letter range being selected."
+          },
+          {
+            "label": "CCA frequency matching",
+            "detail": "Canonical Correlation Analysis compares multichannel EEG against reference waves at the target frequencies and their harmonics. Optional filter-bank scoring combines evidence from several frequency bands."
+          },
+          {
+            "label": "TRCA calibration",
+            "detail": "Task-Related Component Analysis learns a spatial combination of electrodes that makes each target’s response repeatable across trials. The repository supports held-out-block evaluation and prospective validation of a frozen model."
+          }
+        ],
+        "imageSrc": "/projects/neuronorth/medium.png"
+      },
+      {
+        "title": "The word-prediction algorithm",
+        "items": [
+          {
+            "label": "1 / Constrain with a prefix trie",
+            "detail": "Each selection represents several possible letters. A prefix trie searches the English lexicon to narrow those combinations to valid word candidates."
+          },
+          {
+            "label": "2 / Rank with local GPT-2",
+            "detail": "An off-the-shelf GPT-2 model scores the constrained shortlist using preceding text. It runs locally as a contextual autocomplete model, without project-specific fine-tuning."
+          },
+          {
+            "label": "3 / Keep eight sentence hypotheses",
+            "detail": "Sentence-level beam search retains eight alternatives so later words can revise earlier guesses. This handles ambiguity that a greedy, one-word-at-a-time decoder cannot resolve."
+          }
+        ],
+        "example": {
+          "label": "Why sentence context matters",
+          "value": "NICE / RIDE → [M–R] [G–L] [A–F] [A–F]",
+          "detail": "Both words fit the same ranges. Context helps rank the intended word; the EEG selections alone cannot distinguish them."
+        },
+        "imageSrc": "/projects/neuronorth/speller-interface.webp"
+      }
+    ]
+  },
+  {
+    "kind": "project",
+    "title": "SHADE",
+    "tagline": "Self-hosted AI assistant running a local 14B model with real tools, voice, memory plans, and a PWA dashboard.",
+    "stack": [
+      "Python 3.12",
+      "FastAPI",
+      "Ollama",
+      "Qwen3-14B",
+      "SQLite",
+      "SSE",
+      "PWA",
+      "Kokoro TTS",
+      "Tailscale",
+      "CUDA",
+      "Claude / Codex",
+      "Orca"
+    ],
+    "body": "I built a self-hosted assistant with a FastAPI tool-calling loop that manages tasks and calendar events in SQLite, streams responses to an installable PWA, and speaks through local neural TTS. Its quantized Qwen3-14B model runs offline on a single RTX 4070 Super, without paid inference APIs.",
+    "featureLayout": "below-media",
+    "featuresTitle": "System Breakdown",
+    "featureSections": [
+      {
+        "title": "Agent Core",
+        "items": [
+          {
+            "label": "Tool loop",
+            "detail": "The model can create, query, and complete tasks and calendar events instead of only chatting."
+          },
+          {
+            "label": "Streaming",
+            "detail": "Replies stream to the browser over Server-Sent Events, so the UI feels alive while the model is still generating."
+          },
+          {
+            "label": "Data layer",
+            "detail": "SQLite stores real assistant state for tasks, events, and tool results."
+          }
+        ]
+      },
+      {
+        "title": "Local Runtime",
+        "items": [
+          {
+            "label": "Model",
+            "detail": "Qwen3-14B for chat and tool calling, plus nomic-embed-text for embedding work."
+          },
+          {
+            "label": "Backend",
+            "detail": "FastAPI, Uvicorn and httpx connect the app to Ollama’s native API after a migration from the OpenAI-compatible endpoint."
+          },
+          {
+            "label": "Voice",
+            "detail": "Kokoro handles local neural speech, with Edge-TTS available as a fallback."
+          }
+        ]
+      },
+      {
+        "title": "Latency Work",
+        "items": [
+          {
+            "label": "Migration",
+            "detail": "Moved the runtime from LM Studio to Ollama after testing both approaches."
+          },
+          {
+            "label": "Debugging story",
+            "detail": "Traced a roughly 29-second delay to Ollama’s OpenAI-compatible endpoint ignoring the reasoning-disable flag. Switching to native model calls and tuning the runtime brought response latency below one second."
+          },
+          {
+            "label": "Tuning",
+            "detail": "GPU offload, KV-cache quantization, context sizing, and prompt-cache tuning brought responses under 1s."
+          }
+        ]
+      },
+      {
+        "title": "App Surface",
+        "items": [
+          {
+            "label": "Frontend",
+            "detail": "Installable vanilla HTML/CSS/JS PWA with chat, live status core, and data panels."
+          },
+          {
+            "label": "Network",
+            "detail": "Reachable from trusted devices through Tailscale/WireGuard instead of an exposed public port."
+          },
+          {
+            "label": "Security",
+            "detail": "Layered access with a device IP allowlist and scoped Windows Firewall rule."
+          }
+        ]
+      },
+      {
+        "title": "Architecting Next",
+        "items": [
+          {
+            "label": "Memory",
+            "detail": "Typed long-term memory planned on an Obsidian vault: episodic, semantic, procedural, preferences, people, and projects."
+          },
+          {
+            "label": "Retrieval",
+            "detail": "Embedding-based semantic search and RAG are being designed around that vault."
+          },
+          {
+            "label": "Skills",
+            "detail": "Routed skill system planned for faster-whisper, Canvas, portfolio tracking, and project management."
+          }
+        ]
+      },
+      {
+        "title": "What It Shows",
+        "items": [
+          {
+            "label": "System design",
+            "detail": "A real assistant architecture with model calls, tools, database state, frontend streaming, and voice."
+          },
+          {
+            "label": "Edge AI",
+            "detail": "A 14B model running on consumer hardware with practical latency engineering."
+          },
+          {
+            "label": "Architecture taste",
+            "detail": "Specs for memory, skills, and context management came before building the next layer."
+          }
+        ]
+      },
+      {
+        "title": "Agentic Development Workflow",
+        "items": [
+          {
+            "label": "Cross-device orchestration",
+            "detail": "Orchestrate Claude and Codex agents with Orca across phone, laptop and PC over a Tailscale mesh VPN, reviewing and debugging changes before they ship."
+          }
+        ]
+      }
+    ],
+    "id": "shade",
+    "name": "SHADE",
+    "category": "Local AI Assistant",
+    "summary": "Self-hosted local LLM assistant with Ollama, FastAPI, tool calling, SQLite tasks and calendar state, streaming, and local TTS.",
+    "links": [],
+    "previewImage": "/projects/shade/billboard-preview.webp",
+    "images": [
+      {
+        "src": "/projects/shade/shadellm.png",
+        "caption": "SHADE local LLM dashboard"
+      }
+    ],
+    "pending": false
+  },
+  {
+    "kind": "project",
+    "title": "Banger Generator",
+    "tagline": "Three processes. One backing track.",
+    "stack": [
+      "C99",
+      "POSIX / fork()",
+      "Unix pipes / IPC",
+      "Binary encoding",
+      "SMF Type 1",
+      "TiMidity++",
+      "GCC / Make"
+    ],
+    "body": "I built a command-line music generator in C, combining process management and binary file encoding with musical composition. Choose a tempo, genre, key and length; independent drum, guitar and piano workers produce parts that the parent assembles into a playable MIDI file.",
+    "id": "banger-generator",
+    "name": "Banger Generator",
+    "category": "Procedural music · Systems programming",
+    "summary": "A C music generator that composes drums, guitar and piano in concurrent child processes, then assembles a MIDI file by hand.",
+    "links": [
+      {
+        "label": "GitHub",
+        "url": "https://github.com/Abish-27/Banger-Generator"
+      },
+      {
+        "label": "Source code",
+        "url": "https://github.com/Abish-27/Banger-Generator/blob/main/midi_gen.c"
+      }
+    ],
+    "previewImage": "/projects/banger-generator/process-flow.svg",
+    "images": [
+      {
+        "src": "/projects/banger-generator/process-flow.svg",
+        "caption": "Concurrent music-generation architecture",
+        "alt": "A parent sends shared song settings to three concurrent drum, guitar and piano processes through pipes, collects MIDI chunks, writes a four-track Type 1 MIDI file and starts TiMidity++ playback."
+      }
+    ],
+    "pending": false,
+    "exampleSettings": [
+      {
+        "label": "Tempo",
+        "value": "120 BPM"
+      },
+      {
+        "label": "Length",
+        "value": "8 bars"
+      },
+      {
+        "label": "Genre",
+        "value": "Rock"
+      },
+      {
+        "label": "Key",
+        "value": "G3"
+      }
+    ],
+    "buildFacts": [
+      {
+        "value": "3",
+        "label": "concurrent instrument workers"
+      },
+      {
+        "value": "6",
+        "label": "unidirectional IPC pipes"
+      },
+      {
+        "value": "4",
+        "label": "MIDI tracks, including tempo"
+      }
+    ],
+    "processSteps": [
+      {
+        "title": "Distribute one song specification",
+        "detail": "The parent chooses a shared progression and sends each child the tempo, key, genre and bar count over its own input pipe."
+      },
+      {
+        "title": "Compose independent parts",
+        "detail": "Each child builds its instrument’s note events and returns a length-prefixed MIDI track chunk through a separate output pipe."
+      },
+      {
+        "title": "Collect, assemble and play",
+        "detail": "The parent reads all three chunks, waits for the workers, and writes a Type 1 MIDI file with a tempo track. TiMidity++ provides playback."
+      }
+    ],
+    "compositionIntro": "Each genre defines harmony, rhythm, voicing and instrument patches. Sharing the progression keeps the workers in harmony while groove choices and melodic patterns add variation.",
+    "genres": [
+      {
+        "title": "Pop",
+        "count": "7 progressions",
+        "detail": "Triads and sevenths, clean electric guitar, and melodic patterns that alternate chord tones, passing notes and rests."
+      },
+      {
+        "title": "Lo-fi",
+        "count": "10 progressions",
+        "detail": "Jazz-influenced seventh chords, sparse piano patterns, softer velocities and longer guitar-note durations."
+      },
+      {
+        "title": "Rock",
+        "count": "8 progressions",
+        "detail": "Power chords and triads, overdriven guitar, and four drum grooves represented as bit masks."
+      },
+      {
+        "title": "Loony Tunes",
+        "count": "1 fixed progression",
+        "detail": "A repeating major/minor progression with short, accented notes and playful octave changes."
+      }
+    ],
+    "engineeringDetails": [
+      {
+        "label": "Binary formats",
+        "title": "MIDI, byte by byte.",
+        "detail": "I encoded the MThd/MTrk chunks, note-on/off events, program changes, tempo metadata and variable-length delta times directly in C. Events are sorted by tick, with note-offs before note-ons at the same time, then written at 480 ticks per quarter note."
+      },
+      {
+        "label": "Processes and memory",
+        "title": "Explicit ownership across the pipeline.",
+        "detail": "Each worker keeps only its own pipe endpoints. Dynamically growing buffers hold track bytes; a 32-bit length precedes each returned payload. The parent collects the data, reaps the children with waitpid(), and releases the track buffers after writing the file."
+      }
+    ]
+  },
+  {
+    "kind": "project",
+    "title": "Watchtower",
+    "tagline": "Real-time monitoring, intelligent alerts, chaos testing, and self-healing incident response.",
+    "meta": "MLH Production Engineering Hackathon · Apr 2026 · Incident Response Quest",
+    "stack": [
+      "Flask",
+      "Peewee ORM",
+      "PostgreSQL",
+      "Discord Webhooks",
+      "psutil",
+      "Python",
+      "Docker"
+    ],
+    "body": "I built an incident-response platform around a Flask URL shortener, with monitoring, alerts, chaos experiments and bounded automatic recovery. The monitor runs as an independent process, keeping the public status page, dashboard and runbook available even when the application crashes.",
+    "links": [
+      {
+        "label": "GitHub",
+        "url": "https://github.com/kikotc/pe-watchtower"
+      },
+      {
+        "label": "Devpost",
+        "url": "https://devpost.com/software/pe-watchtower"
+      }
+    ],
+    "featureSections": [
+      {
+        "title": "Monitoring & Alerting",
+        "items": [
+          {
+            "label": "Health checks",
+            "detail": "Polls /health every 15s and detects service downtime and recovery."
+          },
+          {
+            "label": "Error rate monitoring",
+            "detail": "Watches for 5xx spikes above 50% in a 2-minute window."
+          },
+          {
+            "label": "SLO burn rate alerting",
+            "detail": "Calculates error budget burn using Google SRE's 14.4x threshold."
+          },
+          {
+            "label": "Discord alerts",
+            "detail": "Sends rich embeds with role pings for downtime, recovery, high error rate, and burn-rate incidents."
+          },
+          {
+            "label": "Request tracing",
+            "detail": "Adds a unique X-Request-ID header to every request for correlation."
+          }
+        ]
+      },
+      {
+        "title": "Chaos Engineering",
+        "items": [
+          {
+            "label": "Latency Injection",
+            "detail": "Adds configurable delay to user-facing requests."
+          },
+          {
+            "label": "Error Storm",
+            "detail": "Randomly returns 500 errors at a configurable rate."
+          },
+          {
+            "label": "Database Kill",
+            "detail": "Severs the PostgreSQL connection and prevents reconnection."
+          },
+          {
+            "label": "CPU Stress",
+            "detail": "Burns CPU cycles for a configurable duration."
+          },
+          {
+            "label": "Process Kill",
+            "detail": "Sends SIGTERM to the Flask process to trigger self-healing."
+          },
+          {
+            "label": "Traffic Generator",
+            "detail": "Creates synthetic traffic so chaos effects are visible in metrics."
+          }
+        ]
+      },
+      {
+        "title": "Self-Healing",
+        "items": [
+          {
+            "label": "Auto restart",
+            "detail": "Detects consecutive health-check failures and restarts the Flask process."
+          },
+          {
+            "label": "Guardrails",
+            "detail": "Respects a 30s cooldown and a 5-attempt retry limit."
+          },
+          {
+            "label": "Remediation alerts",
+            "detail": "Sends Discord updates for each recovery attempt and final exhaustion state."
+          },
+          {
+            "label": "Action log",
+            "detail": "Records remediation events to a ring buffer visible on the dashboard."
+          }
+        ]
+      },
+      {
+        "title": "Dashboard",
+        "items": [
+          {
+            "label": "Overview",
+            "detail": "Live status, CPU/RAM/response-time/error-rate rings, SLO widget, incident history, recent failures, and error classification."
+          },
+          {
+            "label": "Data",
+            "detail": "Top endpoints, active URLs, live JSON log feed, and events table."
+          },
+          {
+            "label": "Chaos",
+            "detail": "Experiment controls, real-time chaos status, traffic generator, and remediation log."
+          },
+          {
+            "label": "Polling",
+            "detail": "Password-protected panels update every 2s for near real-time operations."
+          }
+        ]
+      },
+      {
+        "title": "Public Status Page",
+        "items": [
+          {
+            "label": "30-day history",
+            "detail": "GitHub-style uptime bars for API Server, Database, and URL Shortener."
+          },
+          {
+            "label": "Live status",
+            "detail": "Shows operational state, uptime percentage, and incident timeline with detection/resolution duration."
+          },
+          {
+            "label": "Out-of-band uptime",
+            "detail": "Runs at / on port 5002 so it stays online even when the main app is down."
+          }
+        ]
+      },
+      {
+        "title": "Incident Runbook",
+        "items": [
+          {
+            "label": "Interactive guide",
+            "detail": "Step-by-step response procedures at /dashboard/runbook."
+          },
+          {
+            "label": "Coverage",
+            "detail": "Includes Service Down, High Error Rate, Database Unreachable, and Port Conflict procedures."
+          },
+          {
+            "label": "Operator aids",
+            "detail": "Adds log-reading guidance and a severity classification table."
+          }
+        ]
+      },
+      {
+        "title": "Architecture & Diagnostics",
+        "items": [
+          {
+            "label": "Independent monitor",
+            "detail": "Separate application and monitoring processes keep incident visibility available during an application failure."
+          },
+          {
+            "label": "Structured request logs",
+            "detail": "JSON logs capture per-request latency and X-Request-ID tracing; a bounded in-memory ring buffer feeds the metrics and logs views."
+          }
+        ]
+      }
+    ],
+    "id": "watchtower",
+    "name": "Watchtower",
+    "category": "Observability",
+    "summary": "Production-grade observability and incident response platform built on top of a URL shortener service.",
+    "previewImage": "/projects/watchtower/billboard-preview.webp",
+    "images": [
+      {
+        "src": "/projects/watchtower/watchtower1.png",
+        "caption": "Watchtower"
+      },
+      {
+        "src": "/projects/watchtower/watchtower2.png",
+        "caption": "Watchtower"
+      },
+      {
+        "src": "/projects/watchtower/watchtower3.png",
+        "caption": "Watchtower"
+      },
+      {
+        "src": "/projects/watchtower/watchtower4.png",
+        "caption": "Watchtower"
+      }
+    ],
+    "pending": false
+  },
+  {
+    "id": "glacier",
+    "name": "Glacier",
+    "title": "Glacier",
+    "category": "Content pending",
+    "summary": "Description and images are still to be added.",
+    "body": "This stop is reserved in the agreed route. The project description, screenshots and links have not been supplied yet.",
+    "stack": [],
+    "images": [],
+    "links": [],
+    "pending": true
+  },
+  {
+    "kind": "project",
+    "title": "Timetable Builder",
+    "tagline": "From course constraints to a conflict-free timetable.",
+    "stack": [
+      "Java",
+      "Clean Architecture"
+    ],
+    "body": "A team-built University of Toronto timetable planner in Java using Clean Architecture. I built the auto-generation feature, producing randomized, conflict-free schedules under the selected constraints.",
+    "url": "https://github.com/SeriousGuy888/csc207-team-project",
+    "id": "timetable-builder",
+    "name": "Timetable Builder",
+    "category": "Schedule Tool",
+    "summary": "Java timetable builder with automatic generation of conflict-free schedules under user constraints.",
+    "links": [
+      {
+        "label": "GitHub",
+        "url": "https://github.com/SeriousGuy888/csc207-team-project"
+      }
+    ],
+    "previewImage": "/projects/timetable-builder/billboard-preview.webp",
+    "images": [
+      {
+        "src": "/projects/timetable-builder/timetable.png",
+        "caption": "Timetable Builder"
+      }
+    ],
+    "pending": false,
+    "featureSections": [
+      {
+        "title": "My Contribution",
+        "items": [
+          {
+            "label": "Automatic schedule generation",
+            "detail": "Implemented randomized generation of conflict-free timetables under user constraints."
+          },
+          {
+            "label": "Java architecture",
+            "detail": "Worked within the team’s Clean Architecture structure to separate scheduling logic from the rest of the application."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "kind": "project",
+    "title": "Stock Trader",
+    "tagline": "Decision-tree stock screener with backtesting harness.",
+    "stack": [
+      "Python",
+      "pandas",
+      "NumPy",
+      "Matplotlib",
+      "yfinance",
+      "pygame",
+      "scikit-learn"
+    ],
+    "body": "Ingest historical OHLC data, fit a decision tree on engineered features, and replay decisions over a rolling window. UI built in pygame for interactive parameter sweeps.",
+    "links": [
+      {
+        "label": "GitHub",
+        "url": "https://github.com/Abish-27/Stock-Decision-Trees"
+      }
+    ],
+    "id": "stock-trader",
+    "name": "Stock Trader",
+    "category": "Finance Tool",
+    "summary": "Decision-tree stock screener and backtesting tool using historical market data, engineered features, and an interactive pygame UI.",
+    "previewImage": "/projects/stock-trader/billboard-preview.webp",
+    "images": [
+      {
+        "src": "/projects/stock-trader/stock.jpg",
+        "caption": "Stock Trader"
+      },
+      {
+        "src": "/projects/stock-trader/stock2.jpg",
+        "caption": "Stock Trader"
+      }
+    ],
+    "pending": false
+  },
+  {
+    "kind": "project",
+    "title": "Ghostnote",
+    "tagline": "A Flask app for isolating vocals and instruments from any song.",
+    "stack": [
+      "Python",
+      "Flask",
+      "Spleeter"
+    ],
+    "body": "Ghostnote lets a user upload a song, choose which vocals or instruments they want to isolate, then play and download the generated track. The backend runs in Python with Flask, using Spleeter for the audio separation work.",
+    "mediaLayout": "side-by-side",
+    "featureSections": [
+      {
+        "title": "Workflow",
+        "items": [
+          {
+            "label": "Upload",
+            "detail": "Start with any song file."
+          },
+          {
+            "label": "Choose stems",
+            "detail": "Select the vocals or instruments to extract."
+          },
+          {
+            "label": "Preview",
+            "detail": "Play the generated track in the app before saving it."
+          },
+          {
+            "label": "Download",
+            "detail": "Export the separated audio once it is ready."
+          }
+        ]
+      }
+    ],
+    "id": "ghostnote",
+    "name": "Ghostnote",
+    "category": "Audio Tool",
+    "summary": "Flask and Spleeter app for isolating vocals or instruments from songs, then previewing and downloading the separated track.",
+    "links": [],
+    "previewImage": "/projects/ghostnote/billboard-preview.webp",
+    "images": [
+      {
+        "src": "/projects/ghostnote/gh1.png",
+        "caption": "Ghostnote upload and separation flow"
+      },
+      {
+        "src": "/projects/ghostnote/gh2.png",
+        "caption": "Ghostnote generated track view"
+      }
+    ],
+    "pending": false
+  },
+  {
+    "title": "SCRAT",
+    "kicker": "Chrome Extension",
+    "tagline": "Course-enrolment helper for UofT ACORN.",
+    "meta": "Prototype",
+    "stack": [
+      "Chrome Extension",
+      "JavaScript",
+      "HTML/CSS",
+      "UofT ACORN"
+    ],
+    "body": "Scrat helps UofT students organize and stash course-enrolment data from ACORN, then view richer details about their courses in one place. It is built for the messy part of enrolment: comparing classes, keeping track of course stats, and checking Rate My Prof context before committing.",
+    "features": [
+      {
+        "label": "ACORN course stash",
+        "detail": "Save course-enrolment information while browsing ACORN so it is easier to compare later."
+      },
+      {
+        "label": "Course detail view",
+        "detail": "Surface more detailed information about selected courses, including useful stats for planning."
+      },
+      {
+        "label": "Professor context",
+        "detail": "Bring Rate My Prof-style context into the enrolment flow so choices are less blind."
+      }
+    ],
+    "images": [
+      {
+        "src": "/projects/scrat/scrat1.png",
+        "caption": "Scrat course overview",
+        "alt": "Scrat Chrome extension course overview"
+      },
+      {
+        "src": "/projects/scrat/scrat2.png",
+        "caption": "Saved course details",
+        "alt": "Scrat saved course detail view"
+      },
+      {
+        "src": "/projects/scrat/scrat3.png",
+        "caption": "Course stats and professor context",
+        "alt": "Scrat course stats and professor context"
+      }
+    ],
+    "featureSections": [
+      {
+        "title": "Features",
+        "items": [
+          {
+            "label": "ACORN course stash",
+            "detail": "Save course-enrolment information while browsing ACORN so it is easier to compare later."
+          },
+          {
+            "label": "Course detail view",
+            "detail": "Surface more detailed information about selected courses, including useful stats for planning."
+          },
+          {
+            "label": "Professor context",
+            "detail": "Bring Rate My Prof-style context into the enrolment flow so choices are less blind."
+          }
+        ]
+      }
+    ],
+    "id": "scrat",
+    "name": "SCRAT",
+    "category": "Chrome Extension",
+    "summary": "Course-enrolment helper for UofT ACORN.",
+    "links": [],
+    "previewImage": "/projects/scrat/billboard-preview.webp",
+    "pending": false
+  }
+]
