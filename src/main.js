@@ -56,9 +56,13 @@ let inStation = stationIndex >= 0;
 let platformStartup;
 let boarding=null,boardElapsed=0,arrivalElapsed=2,sceneReady=false;
 let hoverHall=()=>{},boardHall=()=>{};
-let selectedObject=null,leaveTimer;
+let selectedObject=null;
 const deskOrder=['mumbai','toronto','newyork','singapore'];
 const deskNames=['Work satchel','Computer','Handheld console','Drumsticks & sketchbook'];
+const deskButtons = new Map();
+const hallMapButton = element('button', 'hall-map-button', 'View map');
+const destinationStatus = $('destination-status');
+const trainTrigger = $('train-trigger');
 let changeEnvironment=()=>{};
 let resizeScene=()=>{};
 let finishPlatformIntro=()=>{};
@@ -198,13 +202,12 @@ function updateCityUI(){
   $('landing').hidden=!inHall;
   document.querySelector('.skip').href=inHall?'#object-targets':'#route';
   document.querySelector('.skip').textContent=inHall?'Skip to counter objects':'Skip to station controls';
-  $('city-caption').textContent=currentCity.city.toUpperCase();
+  $('city-caption').textContent=currentCity.systemName.toUpperCase();
   $('city-character').textContent=currentCity.character;
-  $('city-description').textContent=currentCity.character;
-  $('scene').setAttribute('aria-label',inHall?'Abish Kulkarni Station ticket hall with route gates, a ticket counter and warm overhead lighting':`${currentCity.city} station environment with a train on the right and platforms on the left`);
+  $('scene').setAttribute('aria-label',inHall?'Abish Kulkarni Station ticket hall with route gates, a ticket counter and warm overhead lighting':`${currentCity.systemName} station environment with a train on the right and platforms on the left`);
   $('station-displays').hidden = inHall;
   document.querySelectorAll('[data-city-choice]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.cityChoice===currentCity.id)));
-  document.title=inHall?'Abish Kulkarni':`Abish Central — ${currentCity.city}`;
+  document.title=inHall?'Abish Kulkarni':`Abish Central — ${currentCity.systemName}`;
   transitMap?.setCurrent(inHall?null:currentCity.id,Math.max(0,active));
 }
 async function setDestination(id,push=true,preview=null){
@@ -216,9 +219,9 @@ async function setDestination(id,push=true,preview=null){
   try{prepared=await prepareDestination(id);}catch(error){console.error('Unable to prepare destination:',error);if(request===navigationRequest){$('loading').hidden=true;$('scene-error').hidden=false;}return;}
   if(request!==navigationRequest)return;
   showPlatform(id);buildAccessibleDisplays();
-  boarding=null;revealTicket(null);boardElapsed=0;arrivalElapsed=2;$('landing').classList.remove('is-travelling');
-  document.querySelectorAll('[data-ticket-city], [data-object-city]').forEach(button=>{button.disabled=!sceneReady;button.classList.remove('is-boarding');});
-  $('ticket-options').removeAttribute('aria-busy');$('ticket-status').textContent='Hover or select an object to reveal your ticket.';
+  boarding=null;highlightDestination(null);boardElapsed=0;arrivalElapsed=2;$('landing').classList.remove('is-travelling');
+  setHallControlsEnabled(sceneReady);
+  destinationStatus.textContent = '';
   if(push)history.pushState(null,'',platformUrl(id,preview));
   updateCityUI();positionPlatform(preview);changeEnvironment(prepared);resizeScene();$('loading').hidden=true;$('scene-error').hidden=true;
   return true;
@@ -274,50 +277,75 @@ document.querySelector('.identity').addEventListener('click', async event => {
   event.preventDefault();
   if (await setDestination(null)) $('object-targets').focus({preventScroll:true});
 });
-document.querySelectorAll('[data-city-choice]').forEach(button=>button.addEventListener('click',()=>setDestination(button.dataset.cityChoice)));
-function revealTicket(id){
-  if(boarding)return;
-  clearTimeout(leaveTimer);selectedObject=id;hoverHall(id);
-  $('dismiss-ticket').hidden=!id;
-  $('landing').classList.toggle('ticket-revealed',Boolean(id));
-  document.querySelectorAll('[data-object-city]').forEach(button=>button.setAttribute('aria-expanded',String(button.dataset.objectCity===id)));
-  document.querySelectorAll('[data-ticket-city]').forEach(ticket=>{ticket.hidden=ticket.dataset.ticketCity!==id;ticket.inert=ticket.hidden;});
-}
-function leaveObject(event){
-  if(event.pointerType==='touch')return;
-  leaveTimer=setTimeout(()=>{if(!document.querySelector('[data-object-city]:focus-visible, [data-ticket-city]:focus-visible'))revealTicket(null);},220);
+document.querySelectorAll('[data-city-choice]').forEach(button => {
+  const id = button.dataset.cityChoice;
+  button.querySelector('small').textContent = cities[id].systemName;
+  button.addEventListener('click', () => setDestination(id));
+});
+function highlightDestination(id) {
+  if (boarding || selectedObject === id) return;
+  deskButtons.get(selectedObject)?.classList.remove('is-highlighted');
+  selectedObject = id;
+  deskButtons.get(id)?.classList.add('is-highlighted');
+  hoverHall(id);
 }
 deskOrder.forEach((id,index)=>{
   const button=element('button','desk-object-target');button.dataset.objectCity=id;button.disabled=true;
+  button.type = 'button';
   button.style.setProperty('--object-color',cities[id].color);
-  button.setAttribute('aria-label',`${deskNames[index]}: travel to ${cities[id].line} in ${cities[id].city}`);
-  button.setAttribute('aria-expanded','false');button.setAttribute('aria-controls',`ticket-${id}`);
-  const label=element('span','object-label');label.append(element('strong','',cities[id].line),element('small','',`${cities[id].city} / ${cities[id].code}`));button.append(label);
-  button.addEventListener('pointerenter',event=>{if(event.pointerType!=='touch')revealTicket(id);});
-  button.addEventListener('pointerleave',leaveObject);
-  button.addEventListener('focus',()=>revealTicket(id));
+  button.setAttribute('aria-label',`${deskNames[index]}: travel on the ${cities[id].line} line via ${cities[id].systemName}`);
+  const label = element('span', 'object-label');
+  label.setAttribute('aria-hidden', 'true');
+  label.append(
+    element('strong', '', cities[id].line),
+    element('small', 'object-city', `${cities[id].systemName} / ${cities[id].code}`),
+    element('small', 'destination-tag', '[Choose destination]'),
+  );
+  button.append(label);
+  button.addEventListener('pointerenter', event => {
+    if (event.pointerType !== 'touch') highlightDestination(id);
+  });
+  button.addEventListener('pointerleave', event => {
+    if (event.pointerType === 'touch' || selectedObject !== id) return;
+    const focusedObject = document.querySelector('.desk-object-target:focus-visible');
+    highlightDestination(focusedObject?.dataset.objectCity ?? null);
+  });
+  button.addEventListener('focus', () => highlightDestination(id));
+  button.addEventListener('blur', () => {
+    if (selectedObject === id && !button.matches(':hover')) highlightDestination(null);
+  });
   button.addEventListener('click',()=>startBoarding(id));
+  deskButtons.set(id, button);
   $('object-targets').append(button);
 });
 $('object-targets').tabIndex=-1;
-$('dismiss-ticket').addEventListener('click',()=>{const id=selectedObject;revealTicket(null);const trigger=document.querySelector(`[data-object-city="${id}"]`);trigger?.focus({preventScroll:true});revealTicket(null);});
-document.addEventListener('keydown',event=>{if(event.key==='Escape'&&selectedObject){$('dismiss-ticket').click();}});
-document.querySelectorAll('[data-ticket-city]').forEach(button=>{
-  button.id=`ticket-${button.dataset.ticketCity}`;button.hidden=true;button.inert=true;
-  button.addEventListener('pointerenter',()=>revealTicket(button.dataset.ticketCity));
-  button.addEventListener('pointerleave',leaveObject);
-  button.addEventListener('focus',()=>revealTicket(button.dataset.ticketCity));
-  button.addEventListener('click',()=>startBoarding(button.dataset.ticketCity));
-});
+
+hallMapButton.type = 'button';
+hallMapButton.disabled = true;
+hallMapButton.setAttribute('aria-label', 'View subway map');
+const hallMapHint = element('span', 'hall-map-hint', '[View map]');
+hallMapHint.setAttribute('aria-hidden', 'true');
+function moveMapHint(event) {
+  hallMapHint.style.left = `${Math.min(event.clientX + 12, innerWidth - 100)}px`;
+  hallMapHint.style.top = `${Math.min(event.clientY + 14, innerHeight - 36)}px`;
+}
+hallMapButton.addEventListener('pointerenter', moveMapHint);
+hallMapButton.addEventListener('pointermove', moveMapHint);
+$('object-targets').append(hallMapButton, hallMapHint);
+
+function setHallControlsEnabled(enabled) {
+  deskButtons.forEach(button => { button.disabled = !enabled; });
+  hallMapButton.disabled = !enabled;
+}
+
 function startBoarding(id){
   if(boarding||!sceneReady)return;
   if(reduced){setDestination(id).then(()=>document.querySelector(`[data-city-choice="${id}"]`).focus({preventScroll:true}));return;}
-  revealTicket(id);clearTimeout(leaveTimer);boarding=id;boardingRequested=false;boardElapsed=0;boardHall(id);
+  highlightDestination(id);boarding=id;boardingRequested=false;boardElapsed=0;boardHall(id);
   prepareDestination(id).catch(error=>console.error('Unable to prepare boarding destination:',error));
-  document.querySelector(`[data-ticket-city="${id}"]`).classList.add('is-boarding');
   $('landing').classList.add('is-travelling');
-  document.querySelectorAll('[data-ticket-city], [data-object-city]').forEach(ticket=>ticket.disabled=true);
-  $('ticket-options').setAttribute('aria-busy','true');$('ticket-status').textContent=`Ticket issued — boarding ${cities[id].line}…`;
+  setHallControlsEnabled(false);
+  destinationStatus.textContent = `Boarding ${cities[id].line}…`;
 }
 updateCityUI();
 
@@ -570,12 +598,30 @@ async function startScene(preview) {
   scene.background = new THREE.Color('#090d0f');
   scene.fog = new THREE.FogExp2('#090d0f', .037);
   const renderer = new THREE.WebGLRenderer({ antialias: !quality.mobile, alpha: false, powerPreference: 'high-performance' });
-  /* Canvas-textured project billboards share the station depth buffer. */
+  /* Pick the nearest visible surface so props cannot be selected through each other. */
   const raycaster=new THREE.Raycaster();
   const pointer=new THREE.Vector2();
   let pressPosition=null;
-  let pendingPointer=null;
-  const pickProject=event=>{
+  let scenePointer = null;
+  let needsScenePick = false;
+  let lastScenePick = -Infinity;
+  let trainHovered = false;
+
+  function setTrainHover(hovered) {
+    if (trainHovered === hovered) return;
+    trainHovered = hovered;
+    trainTrigger.classList.toggle('is-hovered', hovered);
+    trainFleet.current?.setHighlighted(hovered);
+  }
+
+  function clearScenePointer() {
+    scenePointer = null;
+    needsScenePick = false;
+    renderer.domElement.style.cursor = '';
+    setTrainHover(false);
+  }
+
+  const pickSceneObject=event=>{
     if(inStation||inHall||!sceneReady)return null;
     const rect=renderer.domElement.getBoundingClientRect();
     pointer.set((event.clientX-rect.left)/rect.width*2-1,-(event.clientY-rect.top)/rect.height*2+1);
@@ -583,7 +629,7 @@ async function startScene(preview) {
     const candidates=[];
     scene.traverseVisible(node=>{if(node.isMesh && !(node.material.transparent&&node.material.opacity<.5))candidates.push(node);});
     const hit=raycaster.intersectObjects(candidates,false)[0];
-    return hit?.object.userData.projectIndex??null;
+    return hit?.object ?? null;
   };
   renderer.domElement.addEventListener('pointerdown', event => {
     pressPosition = event.isPrimary && event.button === 0
@@ -595,12 +641,14 @@ async function startScene(preview) {
     const moved = pressPosition.dragged || Math.hypot(event.clientX-pressPosition.x,event.clientY-pressPosition.y)>8;
     pressPosition = null;
     if (moved) return;
-    const index=pickProject(event);
-    if(index!==null)openStation(index);
+    const hit = pickSceneObject(event);
+    if (hit?.userData.train) trainTrigger.click();
+    else if (hit?.userData.projectIndex !== undefined) openStation(hit.userData.projectIndex);
   });
   renderer.domElement.addEventListener('pointermove', event => {
     if (event.pointerType !== 'touch') {
-      pendingPointer = {clientX:event.clientX, clientY:event.clientY};
+      scenePointer = {clientX:event.clientX, clientY:event.clientY};
+      needsScenePick = true;
       return;
     }
     if (inHall || !sceneReady || pressPosition?.id !== event.pointerId) return;
@@ -609,7 +657,11 @@ async function startScene(preview) {
     window.scrollBy({top:event.clientY - pressPosition.lastY, behavior:'instant'});
     pressPosition.lastY = event.clientY;
   });
-  renderer.domElement.addEventListener('pointercancel',()=>{pressPosition=null;pendingPointer=null;});
+  renderer.domElement.addEventListener('pointerleave', clearScenePointer);
+  renderer.domElement.addEventListener('pointercancel', () => {
+    pressPosition = null;
+    clearScenePointer();
+  });
   $('station-displays').classList.add('physical-display-access');
   renderer.setPixelRatio(adaptiveQuality.ratio);
   renderer.shadowMap.enabled = true;
@@ -700,8 +752,9 @@ async function startScene(preview) {
       try{await renderer.compileAsync(staging,camera,scene);}finally{bundle.root.removeFromParent();}
     },
   });
+  trainTrigger.addEventListener('click', clearScenePointer);
   const trainPicker=createTrainPicker({
-    canOpen:()=>sceneReady&&!boarding,
+    canOpen:()=>sceneReady&&!inHall&&!inStation&&!boarding,
     onCancel:()=>trainFleet.cancel(),
     onChoose:async id=>{
       const bundle=await trainFleet.select(id);if(!bundle)return false;
@@ -766,8 +819,8 @@ async function startScene(preview) {
     if(!reveal)return;
     reveal.dispose();reveal=null;sceneReady=true;
     document.body.classList.remove('intro-revealing');
-    document.querySelectorAll('[data-ticket-city], [data-object-city]').forEach(button=>button.disabled=false);
-    $('ticket-status').textContent='Hover or select an object to reveal your ticket.';
+    setHallControlsEnabled(true);
+    destinationStatus.textContent = '';
   };
   function renderScene(dt){
     if(!reveal){renderer.render(scene,camera);return;}
@@ -778,6 +831,8 @@ async function startScene(preview) {
     if(progress===1)finishPlatformIntro();
   }
   let environment;
+  let cameraYaw = 0;
+  let targetCameraYaw = 0;
   let cameraJourney = journey;
   const maxCameraLag = 4;
   changeEnvironment=bundle=>{
@@ -787,6 +842,8 @@ async function startScene(preview) {
     }
     activeBundle=bundle;environment=bundle.environment;billboards=bundle.billboards;billboardsReadyCity=bundle.key;
     cameraJourney = journey;
+    cameraYaw = targetCameraYaw = 0;
+    clearScenePointer();
     environment.reset?.();
     railParticles.reset();
     scene.add(billboards.root);
@@ -807,9 +864,46 @@ async function startScene(preview) {
   let running=true;
   let viewportWidth=0,viewportHeight=0,resizePending=false,hallProjectionDirty=true;
   let lastFrame=0,lastMotionFrame=0,previousHover=null;
-  const hallTargets=new Map(deskOrder.map(id=>[id,{target:document.querySelector(`[data-object-city="${id}"]`),ticket:document.querySelector(`[data-ticket-city="${id}"]`)}]));
-  const projected=new THREE.Vector3(),basePosition=new THREE.Vector3(),corner=new THREE.Vector3();
-  const hallBounds=new WeakMap();
+  const projected=new THREE.Vector3(),basePosition=new THREE.Vector3();
+  const mapCorners = [[-.5, .5], [.5, .5], [.5, -.5], [-.5, -.5]];
+  const mapDialog = $('station-index');
+  const yawAxis = new THREE.Vector3(0, 1, 0);
+  const maxCameraYaw = THREE.MathUtils.degToRad(1.25);
+  window.addEventListener('pointermove', event => {
+    if (!sceneReady || inStation || boarding || reduced || mapDialog.open || trainPicker.dialog.open || event.pointerType !== 'mouse') return;
+    const horizontal = 1 - (2 * event.clientX) / innerWidth;
+    targetCameraYaw = THREE.MathUtils.clamp(horizontal, -1, 1) * maxCameraYaw;
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', () => { targetCameraYaw = 0; });
+  window.addEventListener('blur', () => { targetCameraYaw = 0; });
+
+  function positionHallMap(wallMap, layoutChanged) {
+    if (!layoutChanged && !hallMapButton.classList.contains('is-on-wall')) return;
+    wallMap.updateWorldMatrix(true, false);
+    const corners = mapCorners.map(([x, y]) => {
+      projected.set(x, y, 0).applyMatrix4(wallMap.matrixWorld).project(camera);
+      return [(projected.x * .5 + .5) * innerWidth, (-projected.y * .5 + .5) * innerHeight];
+    });
+    const left = Math.max(0, Math.min(...corners.map(([x]) => x)));
+    const right = Math.min(innerWidth, Math.max(...corners.map(([x]) => x)));
+    const top = Math.max(0, Math.min(...corners.map(([, y]) => y)));
+    const bottom = Math.min(innerHeight, Math.max(...corners.map(([, y]) => y)));
+    if (layoutChanged) {
+      const onWall = right - left >= 44 && bottom - top >= 44;
+      hallMapButton.classList.toggle('is-on-wall', onWall);
+      if (!onWall) {
+        hallMapButton.removeAttribute('style');
+        return;
+      }
+    }
+    Object.assign(hallMapButton.style, {
+      left: `${left}px`,
+      top: `${top}px`,
+      width: `${right - left}px`,
+      height: `${bottom - top}px`,
+      clipPath: `polygon(${corners.map(([x, y]) => `${x - left}px ${y - top}px`).join(', ')})`,
+    });
+  }
   const diagnostics=new URLSearchParams(location.search).has('perf')?document.body.appendChild(element('output','performance-readout')):null;
   let diagnosticAt=0;const frameTimes=[];
   function recordFrame(milliseconds){
@@ -827,7 +921,6 @@ async function startScene(preview) {
     camera.aspect=innerWidth/innerHeight;camera.fov=inHall?(innerWidth<761?66:56):56;camera.updateProjectionMatrix();
     const mobile=innerWidth<761;
     environment.layout?.(mobile);
-    if(inHall)for(const entry of environment.deskObjects.entries.values())hallBounds.delete(entry.group);
     billboards.entries.forEach(entry=>{
       entry.group.position.x=mobile?-2.8:-3.65;
       entry.group.position.y=mobile?.85*(1-.75):0;
@@ -852,6 +945,13 @@ async function startScene(preview) {
     }
     lastMotionFrame=moving?now:0;
     const dt=Math.min(clock.getDelta(),.05);
+    const previousCameraYaw = cameraYaw;
+    if (reduced) {
+      cameraYaw = targetCameraYaw = 0;
+    } else if (!boarding && !mapDialog.open) {
+      cameraYaw = THREE.MathUtils.damp(cameraYaw, targetCameraYaw, 6, dt);
+      if (Math.abs(cameraYaw - targetCameraYaw) < .00001) cameraYaw = targetCameraYaw;
+    }
     sceneTime+=dt;
     if(moving)renderer.shadowMap.needsUpdate=true;
     environment.update(sceneTime,reduced,dt,journey);
@@ -872,37 +972,33 @@ async function startScene(preview) {
         const eased=phase*phase*(3-2*phase);
         camera.position.lerpVectors(boardElapsed<.85?home:close,boardElapsed<.85?close:entrance,eased);
         camera.lookAt(new THREE.Vector3().lerpVectors(boardElapsed<.85?homeTarget:objectTarget,boardElapsed<.85?objectTarget:entranceTarget,eased));
-        if(boardElapsed>=.85)$('ticket-status').textContent=`Entering ${cities[boarding].city} — ${cities[boarding].line}…`;
-      }else{camera.position.copy(home);camera.lookAt(homeTarget);}
+        if (boardElapsed < .85) camera.rotateOnWorldAxis(yawAxis, cameraYaw * (1 - eased));
+        if (boardElapsed >= .85 && boardElapsed - dt < .85) {
+          destinationStatus.textContent = `Entering ${cities[boarding].systemName} — ${cities[boarding].line}…`;
+        }
+      } else {
+        camera.position.copy(home);
+        camera.lookAt(homeTarget);
+        camera.rotateOnWorldAxis(yawAxis, cameraYaw);
+      }
       camera.updateMatrixWorld();
       // Only camera/layout changes affect these hit targets. The props lift
       // inside stable groups, so one conservative bound covers their hover.
-      if(hallProjectionDirty||boarding)environment.deskObjects.entries.forEach((entry,id)=>{
-        const {target,ticket}=hallTargets.get(id);
+      const updateHallTargets = !boarding && (hallProjectionDirty || cameraYaw !== previousCameraYaw);
+      if(updateHallTargets)environment.deskObjects.entries.forEach((entry,id)=>{
+        const target=deskButtons.get(id);
         const anchor=entry.anchor.getWorldPosition(projected).project(camera);
         const base=entry.group.getWorldPosition(basePosition).project(camera);
-        const x=(anchor.x*.5+.5)*innerWidth,y=(-anchor.y*.5+.5)*innerHeight;
+        const x=(anchor.x*.5+.5)*innerWidth;
         const baseY=(-base.y*.5+.5)*innerHeight;
         const width=compact?Math.min(160,innerWidth*.43):Math.min(245,innerWidth*.2);
         const height=compact?120:155;
         Object.assign(target.style,{left:`${x-width/2}px`,top:`${baseY-height+30}px`,width:`${width}px`,height:`${height}px`});
-        // Keep the paper beneath the full projected prop, including its hover lift.
-        if(!hallBounds.has(entry.group)){const bounds=new THREE.Box3().setFromObject(entry.group);bounds.max.y+=.15;hallBounds.set(entry.group,bounds);}
-        const bounds=hallBounds.get(entry.group);
-        let bottom=-Infinity;
-        for(const bx of [bounds.min.x,bounds.max.x])for(const by of [bounds.min.y,bounds.max.y])for(const bz of [bounds.min.z,bounds.max.z]){
-          corner.set(bx,by,bz).project(camera);
-          bottom=Math.max(bottom,(-corner.y*.5+.5)*innerHeight);
-        }
-        const ticketWidth=240,ticketHeight=200;
-        const top=bottom+16;
-        const fit=Math.min(1,Math.max(0,innerHeight-top-16)/ticketHeight);
-        ticket.style.setProperty('--ticket-fit',String(fit));
-        ticket.style.maxHeight='';
-        ticket.style.left=`${THREE.MathUtils.clamp(x-ticketWidth/2,12,innerWidth-ticketWidth-12)}px`;
-        ticket.style.top=`${top}px`;
       });
+      if (updateHallTargets) positionHallMap(environment.wallMap, hallProjectionDirty);
       hallProjectionDirty=false;
+      const mapHighlighted = !mapDialog.open && hallMapButton.matches('.is-on-wall:enabled:is(:hover, :focus-visible)');
+      environment.wallMap.material.color.setScalar(mapHighlighted ? 1.85 : 1);
       for(const [id,entry] of environment.deskObjects.entries)if(Math.abs(entry.object.position.y-(selectedObject===id?.13:0))>.0002)renderer.shadowMap.needsUpdate=true;
       renderScene(dt);
       recordFrame(elapsed);
@@ -931,6 +1027,8 @@ async function startScene(preview) {
     if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix();}
     const viewX=['toronto','newyork'].includes(currentCity.id)?(mobile?-3.2:-.6):cameraX;
     camera.lookAt(viewX,2.1,-cameraJourney-22);
+    camera.rotateOnWorldAxis(yawAxis, cameraYaw);
+    camera.updateMatrixWorld();
     sun.position.z=-journey+14;sun.target.position.z=-journey;
     const stationIndex=Math.min(currentCity.stops.length-1,Math.max(0,Math.round(journey/spacing)));
     showStation(stationIndex);
@@ -942,7 +1040,22 @@ async function startScene(preview) {
       const inert=display.index!==stationIndex||!visible;
       if(display.element.inert!==inert)display.element.inert=inert;
     });
-    if(pendingPointer){renderer.domElement.style.cursor=pickProject(pendingPointer)!==null?'pointer':'';pendingPointer=null;}
+    if (scenePointer && !mapDialog.open) {
+      needsScenePick ||= moving || cameraYaw !== previousCameraYaw;
+      if (needsScenePick && now - lastScenePick >= 1000 / 30 - 1) {
+        lastScenePick = now;
+        needsScenePick = false;
+        train.updateMatrixWorld();
+        const hit = pickSceneObject(scenePointer);
+        const overTrain = hit?.userData.train === true;
+        if (overTrain) {
+          trainTrigger.style.setProperty('--train-hint-x', `${Math.min(scenePointer.clientX + 12, innerWidth - 110)}px`);
+          trainTrigger.style.setProperty('--train-hint-y', `${Math.min(scenePointer.clientY + 14, innerHeight - 36)}px`);
+        }
+        setTrainHover(overTrain);
+        renderer.domElement.style.cursor = overTrain || hit?.userData.projectIndex !== undefined ? 'pointer' : '';
+      }
+    }
     renderer.render(scene,camera);
     recordFrame(elapsed);
 
@@ -956,8 +1069,8 @@ async function startScene(preview) {
   }
   document.body.classList.remove('booting');
   $('loading').hidden=true;sceneReady=!reveal;
-  document.querySelectorAll('[data-ticket-city], [data-object-city]').forEach(button=>button.disabled=!sceneReady);
-  $('ticket-status').textContent=reveal?'ABISH CENTRAL / FINDING SIGNAL…':'Hover or select an object to reveal your ticket.';
+  setHallControlsEnabled(sceneReady);
+  destinationStatus.textContent = reveal ? 'Finding the station signal…' : '';
   if (inStation) finishPlatformIntro();
   if (!inStation && preview) {
     positionPlatform(preview);
@@ -967,6 +1080,7 @@ async function startScene(preview) {
 }
 
 function setDisplayFallback() {
+  trainTrigger.disabled = true;
   $('station-displays').classList.add('display-fallback');
   $('scene-error').hidden = false;
   document.querySelector('.scroll-space').hidden = true;
@@ -977,7 +1091,7 @@ function setDisplayFallback() {
 function initializePlatform(preview) {
   buildAccessibleDisplays();
   transitMap = createTransitMap({
-    cities, records:contentByCity, trigger:$('index-toggle'),
+    cities, records:contentByCity, triggers:[$('index-toggle'), hallMapButton],
     isReduced:()=>reduced,
     onTravel:async(cityId,index)=>{
       if(!sceneReady)throw new Error('The station is still loading. Please try again in a moment.');

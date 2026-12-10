@@ -54,10 +54,10 @@
     "contributions": [
       {
         "title": "Flocking and player mechanics",
-        "summary": "I wrote the Boids flocking algorithm in C# for Unity. Each sheep uses up to five neighbours within 8 m to stay with the group, match its heading and keep enough space to avoid bunching up. I also built the bark response that helps players move the flock.",
+        "summary": "We wrote the Boids flocking algorithm in C# for Unity. Each sheep uses up to five neighbours within 8 m to stay with the group, match its heading and keep enough space to avoid bunching up. We also built the bark response that helps players move the flock.",
         "details": [
-          "The standard sheep profile uses weights of 1.5 for cohesion, 0.5 for alignment and 5.0 for separation. Separation uses a squared falloff within 0.35 m, so the closest sheep get the strongest push. I staggered steering updates at about 20 Hz per sheep.",
-          "After studio testers reported frame-rate drops, I moved steering and fear calculations to a dedicated worker thread. Unity’s main thread handles the snapshot, obstacle checks and Rigidbody movement. One recorded playtest had 59 sheep active at once."
+          "The standard sheep profile uses weights of 1.5 for cohesion, 0.5 for alignment and 5.0 for separation. Separation uses a squared falloff within 0.35 m, so the closest sheep get the strongest push. We staggered steering updates at about 20 Hz per sheep.",
+          "After studio testers reported frame-rate drops, We moved steering and fear calculations to a dedicated worker thread. Unity’s main thread handles the snapshot, obstacle checks and Rigidbody movement. One recorded playtest had 59 sheep active at once."
         ],
         "image": {
           "src": "/station-content/flock/meadow-herding.webp",
@@ -73,10 +73,10 @@
       },
       {
         "title": "Puzzles and level design",
-        "summary": "I helped design the levels and puzzles around moving the whole flock through an obstacle. Players rescue Bob to make a crossing in the forest, then steer the flock behind cover before a snowball rolls down the mountain.",
+        "summary": "We helped design the levels and puzzles around moving the whole flock through an obstacle. Players rescue Bob to make a crossing in the forest, then steer the flock behind cover before a snowball rolls down the mountain.",
         "details": [
           "Bob’s rescue teaches players how to drive off wolves with the dog’s bark. Once he’s free, you guide him toward a gap, where he rolls into place so the flock can cross.",
-          "I also adjusted rigs, animations and the art team’s models in Blender for use in Unity."
+          "We also adjusted rigs, animations and the art team’s models in Blender for use in Unity."
         ],
         "image": {
           "src": "/station-content/flock/forest-trail.webp",
@@ -88,9 +88,9 @@
       },
       {
         "title": "Audio design and integration",
-        "summary": "I built the audio manager and integrated the team’s music, ambience and sound effects in Unity. I made cues respond to the game, including mountain wind that gets louder as the player climbs.",
+        "summary": "We built the audio manager and integrated the team’s music, ambience and sound effects in Unity. We made cues respond to the game, including mountain wind that gets louder as the player climbs.",
         "details": [
-          "I used crossfades between audio layers and added variations to barks and bleats. When sheep get scared, they bleat more often and at a higher pitch."
+          "We used crossfades between audio layers and added variations to barks and bleats. When sheep get scared, they bleat more often and at a higher pitch."
         ],
         "image": {
           "src": "/station-content/flock/wolf-encounter.webp",
@@ -102,9 +102,9 @@
       },
       {
         "title": "Playtesting and iteration",
-        "summary": "I ran playtests with U of T students and developers from Behaviour Interactive and Zynga. I built a logger to track player actions and when sheep split off, so we could compare what players told us with what happened during their runs.",
+        "summary": "We ran playtests with U of T students and developers from Behaviour Interactive and Zynga. We built a logger to track player actions and when sheep split off, so we could compare what players told us with what happened during their runs.",
         "details": [
-          "I also collected feedback from game developers at Epic Games and Unity.",
+          "We also collected feedback from game developers at Epic Games and Unity.",
           "The logger sampled flock grouping, isolation and player actions every half-second. It exported CSV timelines and JSON summaries so we could match player feedback with moments when the flock split or sheep got left behind."
         ],
         "image": {
@@ -1250,8 +1250,8 @@
     "name": "Silver Linings",
     "title": "Silver Linings",
     "category": "Live music",
-    "summary": "My band, Silver Linings, and a photo gallery from our shows in Toronto and Hamilton.",
-    "body": "I play in Silver Linings and built the band’s gallery site. These are photos from our shows in Toronto and Hamilton.",
+    "summary": "I play drums in Silver Linings, a five-piece band. Explore photos from our shows in Toronto and Hamilton.",
+    "body": "I play drums in Silver Linings, a five-piece band. Here are photos from our live shows in Toronto and Hamilton.",
     "stack": [],
     "previewImage": "/station-content/silver-linings/bovine/dsc07823-thumb.webp",
     "images": [

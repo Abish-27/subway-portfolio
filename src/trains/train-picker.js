@@ -18,7 +18,7 @@ export function createTrainPicker({onChoose,onCancel=()=>{},canOpen=()=>true}){
   }
   function render(){
     const model=trainDefinition(selected);
-    for(const trigger of triggers){trigger.textContent=`Train: ${model.shortName}`;trigger.setAttribute('aria-label',`Choose train, currently ${model.name}`);}
+    for(const trigger of triggers)trigger.setAttribute('aria-label',`Choose train, currently ${model.name}`);
     for(const [id,button] of buttons){
       button.setAttribute('aria-pressed',String(id===selected));button.classList.toggle('is-loading',id===pending);
       button.querySelector('.train-choice-state').textContent=id===pending?'Loading…':id===selected?'Selected':'Choose train';

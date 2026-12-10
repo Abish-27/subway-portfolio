@@ -1,10 +1,10 @@
 import * as T from 'three';
 
 export const TRAIN_MODELS=Object.freeze([
-  {id:'bullet',name:'Bullet train',shortName:'Bullet',description:'Streamlined silver body with blue accents.',image:'/models/train-previews/bullet.png',cars:['train-electric-bullet-a','train-electric-bullet-a']},
-  {id:'square',name:'Square electric',shortName:'Square',description:'Green-and-white electric with a roof collector.',image:'/models/train-previews/square.png',cars:['train-electric-square-a','train-electric-square-a']},
-  {id:'steam',name:'Steam locomotive',shortName:'Steam',description:'A classic green engine with a passenger coach.',image:'/models/train-previews/steam.png',cars:['train-locomotive-a','train-locomotive-passenger-a']},
-  {id:'double',name:'Double-decker',shortName:'Double-decker',description:'A taller passenger train in yellow and grey.',image:'/models/train-previews/double.png',cars:['train-electric-double-a','train-electric-double-a']},
+  {id:'bullet',name:'Bullet train',description:'Streamlined silver body with blue accents.',image:'/models/train-previews/bullet.png',cars:['train-electric-bullet-a','train-electric-bullet-a']},
+  {id:'square',name:'Square electric',description:'Green-and-white electric with a roof collector.',image:'/models/train-previews/square.png',cars:['train-electric-square-a','train-electric-square-a']},
+  {id:'steam',name:'Steam locomotive',description:'A classic green engine with a passenger coach.',image:'/models/train-previews/steam.png',cars:['train-locomotive-a','train-locomotive-passenger-a']},
+  {id:'double',name:'Double-decker',description:'A taller passenger train in yellow and grey.',image:'/models/train-previews/double.png',cars:['train-electric-double-a','train-electric-double-a']},
 ]);
 export const DEFAULT_TRAIN='bullet';
 export const TRAIN_STORAGE_KEY='abish-central-train';
@@ -52,6 +52,7 @@ export function buildTrainModel(definition,sources,sharedTexture){
         return materials.get(original);
       };
       node.material=Array.isArray(node.material)?node.material.map(convert):convert(node.material);
+      node.userData.train = true;
       node.castShadow=true;node.receiveShadow=true;
     });
     // Kenney's front points along +Z; travel down the track is -Z.
@@ -76,6 +77,9 @@ export function buildTrainModel(definition,sources,sharedTexture){
   const railContacts={bogies,halfGauge};
   let disposed=false;
   return {id:definition.id,root,railContacts,
+    setHighlighted(highlighted) {
+      for (const material of materials.values()) material.emissiveIntensity = highlighted ? .75 : .18;
+    },
     dispose(){if(disposed)return;disposed=true;root.removeFromParent();for(const resource of owned)resource.dispose();},
     get stats(){let meshes=0,triangles=0;root.traverse(node=>{if(node.isMesh){meshes++;triangles+=(node.geometry.index?.count||node.geometry.attributes.position.count)/3;}});return {meshes,triangles};},
   };

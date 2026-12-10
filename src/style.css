@@ -73,7 +73,7 @@ dialog p{color:#b8b7aa}dialog img{border-color:#64694b50}
 
 .display-view-more{display:inline-flex;text-decoration:none;align-items:center;justify-content:center;padding:13px 22px;margin:0 0 2px;border:1px solid #c3a26980;background:#263b32;color:#efd1a0;font:700 13px var(--mono);letter-spacing:1.2px;transition:background .18s}
 .display-view-more:hover{background:#3b4b36}
-body[data-view='station'] :is(.station-tour-controls,.scroll-cue){display:none}
+body[data-view='station'] .scroll-cue{display:none}
 .station-page{min-height:100dvh;padding-bottom:var(--journey-nav-height);background:#101719 var(--paper-grain);color:#e7dfcf}
 .station-platform-link{flex:none;display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:6px 12px 6px 7px;border:1px solid #f1d59b;border-radius:5px;background:#edce91;color:#19231c;font:700 12px/1.2 var(--mono);text-decoration:none;box-shadow:0 2px 8px #0004}
 .station-platform-link span{display:grid;place-items:center;width:27px;height:27px;flex:none;border-radius:3px;background:#19231c;color:#edce91;font:19px/1 Nippo,sans-serif}
@@ -178,11 +178,8 @@ body[data-view='line'] .masthead{display:grid;grid-template-columns:auto minmax(
 .city-selector button[aria-pressed='true']{background:#99a88b14;border-color:#a7b0934d;color:#f1e4ca}
 .city-selector button[aria-pressed='true'] small{color:#b4b7a1}
 
-.scene-caption{top:calc(var(--line-header-height,87px) + 12px);max-width:370px;line-height:1.8;letter-spacing:1px;color:#bdbaa2;text-shadow:0 2px 8px #000}
+.scene-caption{top:calc(var(--line-header-height,87px) + 12px);left:3.2%;right:auto;text-align:left;max-width:370px;line-height:1.8;letter-spacing:1px;color:#bdbaa2;text-shadow:0 2px 8px #000;pointer-events:none}
 #city-character{font-size:7px;letter-spacing:.5px;opacity:.65}
-.station-tour-controls{position:fixed;z-index:12;bottom:107px;left:3.2%;right:3.2%;display:flex;align-items:center;justify-content:space-between;gap:20px;pointer-events:none}
-.station-tour-controls>span{font:9px/1.8 var(--mono);letter-spacing:.4px;color:#b3b5a3;padding:7px 12px;background:#0c1418c9;border:1px solid #9eac8930;backdrop-filter:blur(12px)}
-.station-tour-controls button{pointer-events:auto;padding:11px 14px;background:#15211ee6;border:1px solid #a2976a70;color:#e6d0a7;font:9px var(--mono);letter-spacing:.5px;backdrop-filter:blur(12px)}
 .route :is(button,a)[aria-current]{color:var(--line-accent)}
 .route :is(button,a)[aria-current]:before{background:var(--line-accent);border-color:var(--line-accent)}
 body[data-city='mumbai'] .masthead,body[data-city='mumbai'] .journey-nav{background-color:#0b1521ed}
@@ -201,107 +198,79 @@ body[data-view='station'][data-city='singapore'] .journey-nav{background-color:#
   .city-selector button{gap:5px;padding:5px 4px;font-size:11px}
   .city-selector small{font-size:9px;letter-spacing:0}
   .city-selector .city-code{width:20px;height:20px;font-size:10px}
-  .scene-caption{right:5%;font-size:7px}
-  #city-character{display:none}
-  .station-tour-controls{left:4%;right:4%;bottom:101px}
+  .scene-caption{left:4%;font-size:7px}
 }
 @media(max-width:430px){.city-selector .city-code{display:none}}
 body[data-view='hall']{height:100dvh;overflow:hidden}
-body[data-view='hall'] .journey-nav,body[data-view='hall'] .station-tour-controls,body[data-view='hall'] .scene-caption,body[data-view='hall'] .track-label,body[data-view='hall'] .scroll-space{display:none}
-.ticket-hall-ui{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:100px 4vw 28px;overflow:auto;background:linear-gradient(transparent 35%,#08151340 75%,#081513c9);color:#eee4cd}
-.ticket-hall-ui[hidden]{display:none}
-.hall-intro{text-align:center;margin:auto 0 30px;text-shadow:0 2px 20px #071210}
-.hall-kicker{font:10px var(--mono);letter-spacing:3px;color:#ceb98c}
-.hall-intro h1{font:500 clamp(26px,3vw,43px)/1.15 Nippo,sans-serif;letter-spacing:-1px;margin:14px 0}
-.hall-intro>p:last-child{font:14px/1.6 Nippo,sans-serif;color:#c1c8b9;margin:0}
-.ticket-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;width:min(1120px,100%);flex-shrink:0}
-.travel-ticket{position:relative;display:flex;flex-direction:column;background:#e0d8bd;color:#243a32;border:0;border-top:6px solid var(--ticket-color);padding:0;border-radius:4px;box-shadow:0 14px 30px #0008;text-align:left;cursor:pointer;min-height:320px;transition:transform .22s,box-shadow .22s;isolation:isolate}
-.travel-ticket:before{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#50482904 0px,#50482904 1px,transparent 1px,transparent 3px);z-index:1}
-.travel-ticket:not(:disabled):hover,.travel-ticket:focus-visible{transform:translateY(-12px) rotate(-1deg);box-shadow:0 20px 42px #000a;outline:3px solid var(--ticket-color);outline-offset:5px}
-.travel-ticket:disabled{cursor:wait}
-.ticket-top{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 9px;font:9px var(--mono);letter-spacing:1px}
-.ticket-top b{display:grid;place-items:center;background:var(--ticket-color);color:#162b27;border-radius:50%;width:31px;height:31px;font-size:16px}
-.ticket-main{display:flex;flex-direction:column;flex:1;padding:12px 20px 21px}
-.ticket-main small{font:8px var(--mono);letter-spacing:1.4px;color:#657365}
-.ticket-main strong{display:block;font:700 clamp(23px,2.3vw,32px)/1.05 Nippo,sans-serif;letter-spacing:-1px;margin:13px 0 8px;min-height:67px}
-.ticket-destination{font:12px var(--mono);text-transform:uppercase;letter-spacing:2px}
-.ticket-preview{font:12px/1.5 Nippo,sans-serif;color:#647365;max-width:180px;margin-top:16px}
-.ticket-stub{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:18px 20px;border-top:1px dashed #71806c88;font:9px var(--mono);letter-spacing:.6px}
-.ticket-stub:before,.ticket-stub:after{content:'';position:absolute;top:-8px;width:15px;height:15px;border-radius:50%;background:#142923}
-.ticket-stub:before{left:-8px}.ticket-stub:after{right:-8px}
-.ticket-barcode{width:45px;height:22px;background:repeating-linear-gradient(90deg,#304b3b 0px,#304b3b 2px,transparent 2px,transparent 4px,#304b3b 4px,#304b3b 5px,transparent 5px,transparent 8px);opacity:.65}
-.ticket-status{font:10px/1.5 var(--mono);letter-spacing:.4px;color:#c6bd9f;min-height:15px;margin:22px 0 20px;text-align:center}
-.hall-links{display:flex;gap:28px;justify-content:center;flex-wrap:wrap;font:10px var(--mono)}
-.hall-links a{color:#aebbae;text-decoration:none;padding:6px}.hall-links a:hover{color:#efdab0}
-.travel-ticket.is-boarding{animation:ticket-issued 1.2s ease-in forwards}
-@keyframes ticket-issued{0%{transform:translateY(-12px)}40%{transform:translateY(-30px) rotate(-3deg)}100%{transform:translateY(-90px) rotate(-5deg);opacity:0}}
-@media(max-width:760px){.ticket-hall-ui{padding:85px 5vw 20px;background:linear-gradient(transparent,#08151350 30%,#081513de)}.hall-intro{margin:auto 0 23px}.hall-kicker{font-size:8px;letter-spacing:2px}.hall-intro h1{font-size:27px}.hall-intro>p:last-child{font-size:12px;max-width:290px;margin:auto}.ticket-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;max-width:500px}.travel-ticket{min-height:217px}.ticket-top{padding:10px 13px 0;font-size:7px;letter-spacing:.5px}.ticket-top b{width:24px;height:24px;font-size:12px}.ticket-main{padding:10px 13px 13px}.ticket-main small{font-size:7px}.ticket-main strong{font-size:24px;min-height:50px;margin:9px 0 5px}.ticket-destination{font-size:9px}.ticket-preview{font-size:10px;margin-top:10px}.ticket-stub{padding:12px 13px;font-size:8px}.ticket-barcode{width:26px;height:16px}.ticket-status{font-size:8px;margin:16px 0 10px}.hall-links{gap:12px;font-size:9px}}
-@media(max-height:690px) and (min-width:761px){.ticket-hall-ui{padding-top:100px;padding-bottom:12px}.hall-intro{margin:0 0 20px}.hall-intro h1{font-size:30px}.travel-ticket{min-height:265px}.ticket-main strong{font-size:26px;min-height:52px}.ticket-preview{margin-top:10px}.ticket-status{margin:15px 0 10px}}
-@media(prefers-reduced-motion:reduce){.travel-ticket{transition:none}.travel-ticket.is-boarding{animation:none}}
-@media(max-width:760px){.ticket-hall-ui{justify-content:flex-start}.hall-intro{margin:26px 0 23px}}
-/* Personal objects are the entry points; each ticket appears only on discovery. */
-.ticket-hall-ui{pointer-events:none;display:block;padding:0;overflow:visible;background:linear-gradient(#08151320,transparent 50%,#08151399)}
-.hall-intro{position:absolute;top:17%;left:20px;right:20px;margin:0;text-align:center}
-.hall-intro h1{font-size:clamp(26px,2.8vw,40px);margin:12px 0}
-.hall-intro>p:last-child{font-size:13px;max-width:none;margin:0}
-.ticket-options{position:absolute;inset:0;display:block;width:100%;pointer-events:none}
-.ticket-options .travel-ticket{position:absolute;width:260px;min-height:320px;pointer-events:auto;z-index:3;animation:ticket-reveal .24s ease-out both}
-.ticket-options .travel-ticket:not(:disabled):hover,.ticket-options .travel-ticket:focus-visible{transform:translateY(-4px);outline-offset:3px}
-.ticket-options .travel-ticket.is-boarding{animation:ticket-issued 1.2s ease-in forwards}
+body[data-view='hall'] .journey-nav,body[data-view='hall'] .scene-caption,body[data-view='hall'] .track-label,body[data-view='hall'] .scroll-space{display:none}
+.ticket-hall-ui{position:fixed;inset:0;z-index:10;pointer-events:none;background:linear-gradient(#08151320,transparent 50%,#08151399);color:#eee4cd}
 .object-targets{position:absolute;inset:0;pointer-events:none}
 .desk-object-target{position:absolute;border:0;background:transparent;color:#e5d5af;pointer-events:auto;padding:0;cursor:pointer;border-radius:12px;transition:background .2s}
 .desk-object-target:disabled{pointer-events:none}
 .desk-object-target:hover,.desk-object-target:focus-visible{background:radial-gradient(ellipse at 50% 65%,#e0c77a0c,transparent 70%)}
 .desk-object-target:focus-visible{outline:1px solid var(--object-color);outline-offset:4px}
-.object-label{position:absolute;top:100%;left:50%;transform:translateX(-50%);width:max-content;max-width:110%;text-align:center;background:#0a191bd6;border:1px solid #c4b58135;border-top:2px solid var(--object-color);padding:11px 16px;border-radius:3px;box-shadow:0 8px 20px #0005}
-.object-label strong{font:500 14px Nippo,sans-serif;display:block;white-space:nowrap}.object-label small{display:block;font:8px var(--mono);color:#9dada2;text-transform:uppercase;letter-spacing:1.5px;margin-top:6px}
-.desk-object-target[aria-expanded='true'] .object-label{border-color:var(--object-color);color:white;background:#16302a}
-.ticket-status{position:absolute;bottom:68px;left:15px;right:15px;margin:0;font-size:10px}
-.hall-links{position:absolute;bottom:25px;left:15px;right:15px;pointer-events:auto}
-.dismiss-ticket{position:fixed;z-index:5;bottom:100px;left:50%;transform:translateX(-50%);pointer-events:auto;border:1px solid #bca87d66;background:#0c201deb;color:#dfcca5;padding:12px 18px;font:9px var(--mono);letter-spacing:1px;border-radius:3px}
-.ticket-revealed .hall-intro{opacity:.5;transition:opacity .2s}
-@keyframes ticket-reveal{from{opacity:0;transform:translateY(20px) rotate(-2deg)}to{opacity:1;transform:translateY(0) rotate(0)}}
-@media(max-width:760px){.hall-intro{top:14%;left:20px;right:20px;margin:0}.hall-intro h1{font-size:27px}.hall-intro>p:last-child{font-size:12px;max-width:290px;margin:auto}.ticket-options .travel-ticket{width:244px;min-height:290px;box-shadow:0 20px 80px #000d}.ticket-options .ticket-main strong{font-size:29px;min-height:62px}.ticket-options .ticket-top{padding:17px 20px 5px;font-size:9px}.ticket-options .ticket-main{padding:12px 20px 20px}.ticket-options .ticket-preview{font-size:12px}.ticket-options .ticket-destination{font-size:11px}.ticket-options .ticket-stub{padding:18px 20px;font-size:9px}.object-label{padding:9px 10px}.object-label strong{font-size:11px}.object-label small{font-size:7px;letter-spacing:1px}.ticket-status{font-size:8px;bottom:72px}.hall-links{font-size:8px;gap:7px;bottom:27px}.dismiss-ticket{bottom:102px}.ticket-revealed .object-targets{pointer-events:none}.ticket-revealed .desk-object-target{pointer-events:none}}
-@media(prefers-reduced-motion:reduce){.ticket-options .travel-ticket{animation:none!important}.hall-intro{transition:none!important}}
-/* Keep revealed tickets clear of their physical object. */
-.ticket-options .travel-ticket{overflow:auto}
-@media(max-width:760px){.ticket-options .travel-ticket{min-height:0}.ticket-options .ticket-top{padding:10px 16px 0;font-size:8px}.ticket-options .ticket-main{padding:8px 16px 12px}.ticket-options .ticket-main strong{font-size:24px;min-height:0;margin:6px 0}.ticket-options .ticket-main strong br{display:none}.ticket-options .ticket-main strong br:after{content:' '}.ticket-options .ticket-main small{font-size:7px}.ticket-options .ticket-preview{font-size:10px;margin-top:8px}.ticket-options .ticket-destination{font-size:9px}.ticket-options .ticket-stub{padding:12px 16px;font-size:8px}}
+.object-label{
+  position:absolute;
+  top:100%;
+  left:50%;
+  transform:translateX(-50%);
+  display:grid;
+  justify-items:center;
+  gap:6px;
+  width:max-content;
+  white-space:nowrap;
+  background:#0a191bd6;
+  border:1px solid #c4b58135;
+  border-top:2px solid var(--object-color);
+  padding:11px 16px;
+  border-radius:3px;
+  box-shadow:0 8px 20px #0005;
+}
+.object-label strong{font:500 14px Nippo,sans-serif}
+.object-label small{grid-area:2 / 1;font:8px/1.2 var(--mono);letter-spacing:1.5px;text-transform:uppercase}
+.object-city{color:#9dada2}
+.object-label .destination-tag{visibility:hidden;color:#f5dfac;font-size:9px;letter-spacing:.8px}
+.is-highlighted .object-label{background:#16302a;border-color:var(--object-color);color:white}
+.is-highlighted .object-city{visibility:hidden}
+.is-highlighted .destination-tag{visibility:visible}
+.hall-map-button,.hall-map-hint{
+  position:absolute;
+  z-index:1;
+  padding:7px 10px;
+  border:1px solid #c8ae79;
+  border-radius:3px;
+  background:#16302a;
+  color:#f5dfac;
+  font:500 11px/1.3 Nippo,sans-serif;
+  white-space:nowrap;
+}
+.hall-map-button{top:16px;right:16px;min-height:44px;pointer-events:auto}
+.hall-map-button.is-on-wall{right:auto;padding:0;border:0;background:transparent;color:transparent}
+.hall-map-hint{visibility:hidden;pointer-events:none}
+@media(hover:hover){
+  body:not(.transit-map-open) .hall-map-button.is-on-wall:enabled:hover + .hall-map-hint{visibility:visible}
+}
+.hall-links{position:absolute;bottom:25px;left:15px;right:15px;display:flex;gap:28px;justify-content:center;flex-wrap:wrap;font:10px Nippo,sans-serif;pointer-events:auto}
+.hall-links a{color:#aebbae;text-decoration:none;padding:6px}.hall-links a:hover{color:#efdab0}
+@media(max-width:760px){
+  .object-label{padding:9px 10px}
+  .object-label strong{font-size:11px}
+  .object-label small{font-size:7px;letter-spacing:1px}
+  .object-label .destination-tag{font-size:8px}
+  .hall-links{font-size:8px;gap:7px;bottom:27px}
+}
 [data-city-choice='toronto'] .city-code{color:#d2604d}[data-city-choice='newyork'] .city-code{color:#75ad73}
-.is-travelling .object-targets,.is-travelling .hall-intro,.is-travelling .dismiss-ticket,.is-travelling .hall-links{opacity:0;pointer-events:none;transition:opacity .25s}
-.is-travelling .desk-object-target{pointer-events:none}
-.ticket-revealed:not(.is-travelling) .desk-object-target{pointer-events:auto}
-/* Let the station signal resolve before introducing its interactive labels. */
-body[data-view='hall'] .hall-intro,body[data-view='hall'] .object-targets,body[data-view='hall'] .hall-links{transition:opacity .4s ease}
-body.intro-revealing .hall-intro,body.intro-revealing .object-targets,body.intro-revealing .hall-links{opacity:0;pointer-events:none}
-body.intro-revealing .desk-object-target{pointer-events:none}
-body.intro-revealing .ticket-status{color:#bfc7bc;letter-spacing:2px}
-@media(prefers-reduced-motion:reduce){body[data-view='hall'] .hall-intro,body[data-view='hall'] .object-targets,body[data-view='hall'] .hall-links{transition:none}}
+body[data-view='hall'] .object-targets,body[data-view='hall'] .hall-links{transition:opacity .4s ease}
+.is-travelling :is(.object-targets,.hall-links),body.intro-revealing :is(.object-targets,.hall-links){opacity:0;pointer-events:none}
+.is-travelling .desk-object-target,body.intro-revealing .desk-object-target{pointer-events:none}
+.hall-map-button:disabled{pointer-events:none}
+@media(prefers-reduced-motion:reduce){body[data-view='hall'] :is(.object-targets,.hall-links){transition:none}}
 .visually-hidden-status{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important}
-/* Compact paper tickets sit beneath the selected prop, with no inner scrolling. */
-.ticket-options .travel-ticket{width:240px;height:200px;min-height:0;max-height:none;overflow:visible;scale:var(--ticket-fit,1);transform-origin:top center}
-.ticket-options .ticket-top{padding:10px 16px 0;font-size:8px;letter-spacing:.6px;flex-shrink:0}
-.ticket-options .ticket-top b{width:24px;height:24px;font-size:12px}
-.ticket-options .ticket-main{padding:8px 16px 10px;min-height:0}
-.ticket-options .ticket-main small{font-size:7px}
-.ticket-options .ticket-main strong{font-size:21px;line-height:1.1;min-height:0;letter-spacing:-.6px;margin:7px 0}
-.ticket-options .ticket-destination{font-size:9px;letter-spacing:1.5px}
-.ticket-options .ticket-preview{font-size:10px;line-height:1.4;margin-top:8px;max-width:none}
-.ticket-options .ticket-stub{padding:12px 16px;font-size:8px;flex-shrink:0}
-.ticket-options .ticket-barcode{height:16px;width:36px}
-.desk-object-target[aria-expanded='true'] .object-label{visibility:hidden}
-.ticket-revealed .hall-links{opacity:0;pointer-events:none}
-.dismiss-ticket{bottom:auto;top:95px}
-@media(max-width:760px){.dismiss-ticket{top:74px}}
 @font-face{font-family:Nippo;src:url('/fonts/Nippo-Variable.woff2') format('woff2');font-weight:200 700;font-style:normal;font-display:swap}
 @font-face{font-family:Sentient;src:url('/fonts/Sentient-Variable.woff2') format('woff2');font-weight:200 700;font-style:normal;font-display:swap}
-body[data-view='hall']{font-family:Nippo,sans-serif;--mono:Nippo,sans-serif}
-body[data-view='hall'] .hall-links,body[data-view='hall'] .dismiss-ticket,body[data-view='hall'] .ticket-top,body[data-view='hall'] .ticket-main small,body[data-view='hall'] .ticket-destination,body[data-view='hall'] .ticket-stub{font-family:Nippo,sans-serif}
-body[data-view='hall'] .object-label strong{font-family:Nippo,sans-serif;font-weight:500}
-body[data-view='hall'] .ticket-options .ticket-main strong{font-family:Sentient,serif;font-weight:600;font-size:22px;letter-spacing:-.6px}
-body[data-view='hall'] .ticket-preview{font-family:Sentient,serif;font-size:11px}
 /* Screen-reader equivalents for the physical WebGL boards; the full modal remains HTML. */
 #station-displays.physical-display-access:not(.display-fallback){position:fixed;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);pointer-events:none}
-.mobile-rendering .masthead,.mobile-rendering .station-tour-controls>span,.mobile-rendering .station-tour-controls button{backdrop-filter:none}
+.mobile-rendering .masthead{backdrop-filter:none}
 .performance-readout{position:fixed;z-index:1000;left:8px;bottom:100px;max-width:350px;padding:8px;background:#071510ed;color:#a9e4bc;font:10px/1.5 monospace;pointer-events:none;overflow-wrap:anywhere}
 .station-index{max-height:75dvh;overflow-y:auto}
 /* Every route can scroll its stop selector without squeezing the labels. */

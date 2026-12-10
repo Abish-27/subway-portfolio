@@ -87,7 +87,7 @@ export function buildTicketHall(templates,furniture,gateClips=[],consoleTemplate
     for(const dx of [-1.78,1.78])box(root,x+dx,2.6,-10.65,.16,5.2,.25,'#667d74',{metalness:.4});
     box(root,x,5.22,-10.65,3.7,.18,.25,'#667d74',{metalness:.4});
     glow(root,x,4.85,-10.46,3.45,.035,.035,city.color,1.4);
-    sign(x,4,-10.3,3.15,1.12,label(city.city.toUpperCase(),`${city.code}   PLATFORM ${index+1}  →`,city.color));
+    sign(x,4,-10.3,3.15,1.12,label(city.systemName.toUpperCase(),`${city.code}   PLATFORM ${index+1}  →`,city.color));
     const colorLight=point(x,2.6,-8.7,city.color,13,11);
     const gate=asset(templates,'fare_gate',x,.03,-8.8,1.35);
     let mixer,action;
@@ -154,7 +154,7 @@ export function buildTicketHall(templates,furniture,gateClips=[],consoleTemplate
       c.fillText(`${city.code} / ${city.line.toUpperCase()}`, titleX, titleY);
       c.fillStyle = '#ddd2b6';
       c.font = '500 18px Nippo';
-      c.fillText(layout.cityLabel || city.city.toUpperCase(), titleX, titleY + 24);
+      c.fillText(city.systemName.toUpperCase(), titleX, titleY + 24);
       layout.points.forEach(([x, y], index) => {
         c.beginPath();
         c.arc(x, y, 11, 0, Math.PI * 2);
@@ -214,7 +214,7 @@ export function buildTicketHall(templates,furniture,gateClips=[],consoleTemplate
   root.traverse(node=>{if(!node.isMesh||node.material.transparent||Array.isArray(node.material))return;for(let p=node.parent;p;p=p.parent)if(p.userData.dynamic)return;const key=`${node.geometry.uuid}:${node.material.uuid}:${node.castShadow}`;if(!batches.has(key))batches.set(key,[]);batches.get(key).push(node);});
   for(const nodes of batches.values())if(nodes.length>=3){const first=nodes[0],batch=own(new T.InstancedMesh(first.geometry,first.material,nodes.length));batch.castShadow=first.castShadow;batch.receiveShadow=true;nodes.forEach((node,i)=>{batch.setMatrixAt(i,node.matrixWorld);node.removeFromParent();});batch.instanceMatrix.needsUpdate=true;batch.computeBoundingSphere();root.add(batch);}
   return {
-    root,stations:[],deskObjects,
+    root,stations:[],deskObjects,wallMap,
     layout(compact){deskObjects.layout(compact);},
     hover(id){hovered=id;deskObjects.select(id);},
     board(id){boarding=id;gates.get(id)?.action?.reset().play();},

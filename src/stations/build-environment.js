@@ -72,7 +72,7 @@ function* environmentSteps(theme, templates, spacing, options) {
     c.font='500 27px Nippo, Arial';c.fillStyle='#3d493e';c.fillText('YOU ARE HERE   ●     → NEXT STOP',35,335);
   },1024,380,true);}
   function departure(index){return canvasTexture((c,w,h)=>{
-    c.fillStyle='#090e0e';c.fillRect(0,0,w,h);c.fillStyle='#e0dfce';c.font='500 28px Nippo, Arial';c.fillText('DEPARTURES  /  '+theme.city.toUpperCase(),35,45);
+    c.fillStyle='#090e0e';c.fillRect(0,0,w,h);c.fillStyle='#e0dfce';c.font='500 28px Nippo, Arial';c.fillText('DEPARTURES  /  '+theme.systemName.toUpperCase(),35,45);
     const start=Math.min(index,Math.max(0,theme.stops.length-3));
     theme.stops.slice(start,start+3).forEach((stop,j)=>{const i=start+j;c.fillStyle=i===index?'#e3b567':'#d6c8a5';c.font='600 39px Nippo, Arial';c.fillText(stop.toUpperCase(),35,105+j*64,735);c.fillText(i===index?'DUE':`${(i+1)*3} MIN`,800,105+j*64);});
     c.fillStyle='#c8d2c6';c.font='500 25px Nippo, Arial';c.fillText('PLEASE STAND BEHIND THE YELLOW LINE',35,h-28);
@@ -216,12 +216,7 @@ function* environmentSteps(theme, templates, spacing, options) {
       }
       bench(s,-4.4,4);bench(s,-4.4,-4);
       hangingSign(s,index,4.45);mapBoard(s,index,-7.15,-.5);
-      cube(s,-.3,1.9,-6,.38,2.1,.38,'#b33229');
-      panel(s,-.3,2.1,-5.79,.3,1.2,label('HELP','ASSISTANCE'),0);
       clock(s,-.5,4.5,5.4);
-      panel(s,-7.17,2.9,6.2,2.5,2.5,canvasTexture((c,w,h)=>{
-        c.fillStyle='#1d3e30';c.fillRect(0,0,w,h);c.fillStyle='#d7c685';c.font='600 100px Nippo, Arial';c.fillText('BUILD.',60,150);c.fillText('TEST.',60,265);c.fillText('SHIP.',60,380);c.fillStyle='#87ad7b';c.fillRect(60,430,w-120,12);
-      },1024,512,false,'build-poster'),Math.PI/2);
     }
     if(theme.id==='mumbai'){
       // Open-sided elevated hall with a corrugated butterfly canopy.
@@ -336,8 +331,7 @@ function* environmentSteps(theme, templates, spacing, options) {
       asset(s,'trashcan',-6.8,.85,6,Math.PI/2);
       panel(s,-3.2,4.35,5.4,3.4,.85,label('EXIT A  →','出口   /   ABISH CENTRAL',{accent:'#c3d0b6'}));
     }
-    // A clear platform number is readable from the approaching train in every city.
-    if(theme.id!=='singapore'){
+    if(theme.id==='newyork'||theme.id==='mumbai'){
       cube(s,.7,2.9,-7,.1,1,.1,'#4a5b53');
       panel(s,.7,3.25,-6.93,.68,.68,label(`${theme.code}${index+1}`,'',{bg:'#172328',accent:theme.color,small:true}));
     }

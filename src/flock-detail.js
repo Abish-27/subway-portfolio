@@ -112,7 +112,7 @@ export function renderFlockDetail(container, project, links) {
     item.append(description, photo(image));
     workGrid.append(item);
   });
-  work.append(element('h2', '', 'My work'), workGrid);
+  work.append(element('h2', '', 'How we built Flock'), workGrid);
 
   const documents = element('section', 'flock-section');
   documents.append(element('h2', '', 'Design & playtesting'));

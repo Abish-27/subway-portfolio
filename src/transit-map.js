@@ -1,22 +1,23 @@
 import './transit-map.css';
 import { mapHeight, mapHub, mapRoutes, mapWidth } from './transit-map-layout.js';
 
-export function createTransitMap({cities,records,trigger,onTravel,isReduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches}) {
+export function createTransitMap({cities,records,triggers,onTravel,isReduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches}) {
   const make=(tag,className,text)=>{const el=document.createElement(tag);if(className)el.className=className;if(text)el.textContent=text;return el;};
   const svgNode=(tag,attrs={})=>{const el=document.createElementNS('http://www.w3.org/2000/svg',tag);Object.entries(attrs).forEach(([key,value])=>el.setAttribute(key,String(value)));return el;};
   const dialog=make('dialog','transit-map');dialog.id='station-index';dialog.setAttribute('aria-labelledby','transit-map-title');
   document.getElementById('station-index').replaceWith(dialog);
+  const [trigger] = triggers;
   trigger.textContent='';
   const icon=svgNode('svg',{viewBox:'0 0 32 24','aria-hidden':true});
   icon.append(svgNode('path',{d:'M2 19H11L20 5H30 M2 5H11L20 19H30',fill:'none',stroke:'currentColor','stroke-width':2}));
   [[6,5],[16,12],[26,19]].forEach(([cx,cy])=>icon.append(svgNode('circle',{cx,cy,r:3,fill:'#101719',stroke:'currentColor','stroke-width':2})));
-  trigger.append(icon,make('span','','SUBWAY MAP'));trigger.setAttribute('aria-haspopup','dialog');
+  trigger.append(icon,make('span','','SUBWAY MAP'));
   const head=make('header','transit-map-head');
   const titleWrap=make('div');titleWrap.append(make('p','map-eyebrow','PORTFOLIO TRANSIT AUTHORITY / NETWORK GUIDE'));
   const title=make('h1','','All lines. Every stop.');title.id='transit-map-title';titleWrap.append(title,make('p','map-instruction','Choose a station to travel directly to its platform.'));
   const close=make('button','map-close','CLOSE MAP ×');close.type='button';close.addEventListener('click',()=>dialog.close());head.append(titleWrap,close);dialog.append(head);
   const legend=make('div','map-legend');
-  ['mumbai','toronto','newyork','singapore'].forEach(id=>{const city=cities[id];const item=make('span','map-legend-line');item.style.setProperty('--route-color',city.color);item.append(make('b','',city.code),make('span','',city.line),make('small','',city.city));legend.append(item);});
+  ['mumbai','toronto','newyork','singapore'].forEach(id=>{const city=cities[id];const item=make('span','map-legend-line');item.style.setProperty('--route-color',city.color);item.append(make('b','',city.code),make('span','',city.line),make('small','',city.systemName));legend.append(item);});
   dialog.append(legend);
   const controls=make('div','map-controls');const hint=make('p','','Drag the scrollbar or swipe to explore · Enter to travel');
   const zoomControls=make('div');let scale=1;
@@ -33,7 +34,7 @@ export function createTransitMap({cities,records,trigger,onTravel,isReduced=()=>
   const networkStatus=`Four lines · ${stationCount} stations · One central interchange`;
   const status=make('p','map-status',networkStatus);status.setAttribute('role','status');
   let busy=false;
-  const travel=async(id,index)=>{if(busy)return;busy=true;travelling=true;dialog.setAttribute('aria-busy','true');status.textContent=id===null?'Returning to Abish Central…':`Preparing ${cities[id].stops[index]} · ${cities[id].city}…`;
+  const travel=async(id,index)=>{if(busy)return;busy=true;travelling=true;dialog.setAttribute('aria-busy','true');status.textContent=id===null?'Returning to Abish Central…':`Preparing ${cities[id].stops[index]} · ${cities[id].systemName}…`;
     try{const focusArrival=await onTravel(id,index);dialog.close();focusArrival?.();}catch(error){travelling=false;status.textContent=error.message;}finally{busy=false;dialog.removeAttribute('aria-busy');}};
   const label=(text,x,y,className,anchor='start')=>{const el=svgNode('text',{x,y,class:className,'text-anchor':anchor});el.textContent=text;svg.append(el);return el;};
   Object.entries(mapRoutes).forEach(([id,layout])=>{
@@ -48,11 +49,11 @@ export function createTransitMap({cities,records,trigger,onTravel,isReduced=()=>
     const [x, y] = layout.heading;
     const anchor = layout.headingAlign === 'center' ? 'middle' : 'start';
     label(`${city.code} / ${city.line.toUpperCase()}`, x, y, 'map-line-name', anchor);
-    label(layout.cityLabel || city.city.toUpperCase(), x, y + 21, 'map-city-name', anchor);
+    label(city.systemName.toUpperCase(), x, y + 21, 'map-city-name', anchor);
   }
   Object.entries(mapRoutes).forEach(([id,layout])=>layout.points.forEach(([x,y],index)=>{
     const city=cities[id];const [dx,dy]=layout.labels[index];
-    const a=svgNode('a',{href:`?city=${id}&preview=${records[id][index].id}`,class:'map-stop','aria-label':`Travel to ${city.stops[index]}, ${city.line}, ${city.city}`});a.style.setProperty('--route-color',city.color);
+    const a=svgNode('a',{href:`?city=${id}&preview=${records[id][index].id}`,class:'map-stop','aria-label':`Travel to ${city.stops[index]}, ${city.line}, ${city.systemName}`});a.style.setProperty('--route-color',city.color);
     a.append(svgNode('circle',{cx:x,cy:y,r:23,class:'map-stop-hit'}),svgNode('circle',{cx:x,cy:y,r:9,class:'map-stop-dot'}),svgNode('circle',{cx:x,cy:y,r:16,class:'map-current-ring'}));
     const text=svgNode('text',{x:x+dx,y:y+dy,'text-anchor':dx<0?'end':dx>0?'start':'middle',class:'map-stop-label'});
     const words=city.stops[index].split(' ');
@@ -111,8 +112,30 @@ export function createTransitMap({cities,records,trigger,onTravel,isReduced=()=>
     };
     animationFrame=requestAnimationFrame(tick);
   }
-  trigger.addEventListener('click',()=>{status.textContent=networkStatus;dialog.showModal();document.body.classList.add('transit-map-open');trigger.setAttribute('aria-expanded','true');if(innerWidth>760)fit();else zoom(.78);close.focus();drawNetwork();});
-  dialog.addEventListener('close',()=>{finishDrawing();document.body.classList.remove('transit-map-open');trigger.setAttribute('aria-expanded','false');if(!travelling)trigger.focus({preventScroll:true});travelling=false;});
+  let opener;
+  for (const button of triggers) {
+    button.setAttribute('aria-haspopup', 'dialog');
+    button.setAttribute('aria-controls', dialog.id);
+    button.setAttribute('aria-expanded', 'false');
+    button.addEventListener('click', () => {
+      if (dialog.open) return;
+      opener = button;
+      status.textContent = networkStatus;
+      dialog.showModal();
+      document.body.classList.add('transit-map-open');
+      opener.setAttribute('aria-expanded', 'true');
+      if (innerWidth > 760) fit(); else zoom(.78);
+      close.focus();
+      drawNetwork();
+    });
+  }
+  dialog.addEventListener('close', () => {
+    finishDrawing();
+    document.body.classList.remove('transit-map-open');
+    opener?.setAttribute('aria-expanded', 'false');
+    if (!travelling) opener?.focus({ preventScroll: true });
+    travelling = false;
+  });
   dialog.addEventListener('click',event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();}});
   return {setCurrent(id,index){stations.forEach(stop=>{const current=stop.id===id&&stop.index===index;stop.node.classList.toggle('is-current',current);if(current)stop.node.setAttribute('aria-current','location');else stop.node.removeAttribute('aria-current');});central.classList.toggle('is-current',id===null);}};
 }

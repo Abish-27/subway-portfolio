@@ -1,9 +1,10 @@
 import * as T from 'three';
+import {cities} from './cities.js';
 import {yieldToBrowser} from './performance.js';
 
 // These surfaces participate in the same depth buffer as the platform, columns
 // and train. Nothing is drawn in a separate HTML layer over the architecture.
-export async function buildProjectBillboards(projects,spacing=28,theme={line:'Projects & Builds',city:'Toronto',color:'#d2604d'},options={}){
+export async function buildProjectBillboards(projects,spacing=28,theme=cities.toronto,options={}){
   const root=new T.Group();root.name='platform-project-billboards';root.visible=false;
   const resources=new Set(),entries=[];let disposed=false;
   const own=value=>(resources.add(value),value);
@@ -55,7 +56,7 @@ export async function buildProjectBillboards(projects,spacing=28,theme={line:'Pr
     c.fillStyle='#f0efdb';c.font='500 42px Nippo';lines(c,project.summary,48,634,864,49,5);
     c.fillStyle='#b7c3b0';c.font='500 27px Nippo';c.fillText(project.stack.slice(0,4).join('  /  '),48,869,864);
     c.fillStyle='#dbc69e';c.fillRect(48,908,400,70);c.fillStyle='#122824';c.font='600 34px Nippo';c.fillText('VIEW DETAILS  ↗',77,954);
-    c.fillStyle='#93a798';c.font='400 21px Nippo';c.fillText(`${theme.city.toUpperCase()} / ABISH CENTRAL`,480,951,432);
+    c.fillStyle='#93a798';c.font='400 21px Nippo';c.fillText(`${theme.systemName.toUpperCase()} / ABISH CENTRAL`,480,951,432);
     }
     paint(null);
     const map=own(new T.CanvasTexture(canvas));map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;

@@ -31,7 +31,6 @@ const routeLayouts = {
     labels: [[0,35],[0,-26],[0,-25],[0,35],[0,35]],
     heading: [1120,235],
     headingAlign: 'center',
-    cityLabel: 'SINGAPORE CIRCLE',
   },
 };
 
