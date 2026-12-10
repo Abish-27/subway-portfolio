@@ -1,15 +1,15 @@
 /* Tides keeps the shared station palette; product colours stay inside screenshots. */
 @font-face{font-family:'Bespoke Slab';src:url('/fonts/BespokeSlab-Variable.woff2') format('woff2');font-weight:300 800;font-style:normal;font-display:swap}
-.tides-modal p:not(.tides-kicker){font-family:'Bespoke Slab',serif}
-.tides-modal .project-modal-content{max-width:1280px;padding:42px 4.5% 36px}
-.tides-hero{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:48px;align-items:center;margin-bottom:35px}
-.tides-modal .tides-kicker{font:500 10px/1.7 var(--mono);letter-spacing:1px;text-transform:uppercase;color:#b7a685;margin:0}
-.tides-modal .tides-intro h1{font:500 clamp(52px,7vw,84px)/1 Sentient,serif;letter-spacing:-3px;margin:15px 0 12px;color:#e6d4b4;text-shadow:none}
-.tides-modal .tides-tagline{font:500 clamp(22px,3vw,32px)/1.2 Sentient,serif;color:#e6d4b4;letter-spacing:-.6px;margin:0 0 15px}
-.tides-modal .tides-intro-copy{max-width:740px;font-size:16px;line-height:1.75;color:#b8bdaf;margin:0}
-.tides-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:21px}
-.tides-links a{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:11px 16px;border:1px solid #a890535c;border-radius:4px;color:#e6d4b4;text-decoration:none;font:500 11px var(--mono)}
-.tides-modal .tides-links .tides-link-logo{display:block;width:26px;height:26px;flex-shrink:0;object-fit:contain;margin:0;border:0;border-radius:5px}
+.tides-page p:not(.tides-kicker){font-family:'Bespoke Slab',serif}
+.tides-page .station-content{max-width:1280px;padding:30px 4.5% 36px}
+.tides-hero{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:4px 40px;align-items:center;margin-bottom:22px}
+.tides-page .tides-kicker{font:500 10px/1.7 var(--mono);letter-spacing:1px;text-transform:uppercase;color:#b7a685;margin:0}
+.tides-page .tides-intro h1{font:500 clamp(52px,6vw,76px)/1 Sentient,serif;letter-spacing:-3px;margin:9px 0;color:#e6d4b4;text-shadow:none}
+.tides-page .tides-tagline{font:500 clamp(22px,3vw,32px)/1.2 Sentient,serif;color:#e6d4b4;letter-spacing:-.6px;margin:0 0 10px}
+.tides-page .tides-intro-copy{max-width:860px;font-size:16px;line-height:1.55;color:#b8bdaf;margin:0}
+.tides-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.tides-links a{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:8px 16px;border:1px solid #a890535c;border-radius:4px;color:#e6d4b4;text-decoration:none;font:500 11px var(--mono)}
+.tides-page .tides-links .tides-link-logo{display:block;width:26px;height:26px;flex-shrink:0;object-fit:contain;margin:0;border:0;border-radius:5px}
 .tides-links a:first-child{background:#24392f;border-color:#a890535c;color:#e5c99b}
 .tides-links a:hover{background:#354536;color:#e6d4b4}
 .tides-metrics{margin:0;border-left:1px solid #9c8d5740;padding-left:28px;display:grid;gap:19px}
@@ -18,54 +18,52 @@
 .tides-metrics dt{font:11px/1.5 Nippo,sans-serif;color:#b8bdaf}
 .tides-metrics dd{font:500 43px/1 Sentient,serif;letter-spacing:-1px;margin:0;color:#dbc69e}
 .tides-showcase{border:1px solid #9c8d5740;border-radius:8px;background:#101719;overflow:hidden}
-.tides-tabs{display:flex;gap:3px;padding:9px;background:#14201f;border-bottom:1px solid #9c8d5740;overflow-x:auto;scrollbar-width:thin}
-.tides-tabs button{flex:1;white-space:nowrap;padding:12px 10px;border:1px solid transparent;border-radius:4px;background:transparent;color:#b8bdaf;font:500 11px var(--mono)}
+.tides-tabs{display:flex;gap:3px;padding:5px;background:#14201f;border-bottom:1px solid #9c8d5740}
+.tides-tabs button{flex:1;min-width:0;min-height:38px;padding:6px 10px;border:1px solid transparent;border-radius:4px;background:transparent;color:#b8bdaf;font:500 11px var(--mono)}
 .tides-tabs button[aria-selected='true']{background:#dbc69e;color:#122824;box-shadow:0 2px 6px #0003}
 .tides-tabs button:hover:not([aria-selected='true']){background:#263b32}
-.tides-modal :is(button,a,[role='tabpanel']):focus-visible{outline:3px solid #dbc69e;outline-offset:3px}
+.tides-page :is(button,a,[role='tabpanel']):focus-visible{outline:3px solid #dbc69e;outline-offset:3px}
 .tides-screen[hidden]{display:none}
 .tides-screen figure{margin:0}
-.tides-image-link{display:flex;align-items:center;justify-content:center;aspect-ratio:1.95;background:#090e10;padding:12px;overflow:hidden}
-.tides-modal .tides-image-link img{display:block;width:100%;height:100%;object-fit:contain;margin:0;border:0;border-radius:3px}
-.tides-screen figcaption{padding:21px 24px;display:flex;align-items:center;justify-content:space-between;gap:24px;border-top:1px solid #9c8d5726}
-.tides-modal .tides-screen h3{font:500 22px/1.25 Sentient,serif;color:#e6d4b4;text-transform:none;margin:0 0 6px}
-.tides-modal .tides-screen p{font-size:14px;line-height:1.65;color:#b8bdaf;margin:0;max-width:650px}
-.tides-screen-number{flex-shrink:0;font:9px/1.8 var(--mono);letter-spacing:.5px;color:#b7a685}
+.tides-image-link{display:flex;align-items:center;justify-content:center;aspect-ratio:2.1;max-height:clamp(328px,54dvh,500px);background:#090e10;padding:8px;overflow:hidden}
+.tides-page .tides-image-link img{display:block;width:100%;height:100%;object-fit:contain;margin:0;border:0;border-radius:3px}
+.tides-screen figcaption{padding:16px 20px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:9px 20px;border-top:1px solid #9c8d5726}
+.tides-page .tides-screen h3{font:500 22px/1.25 Sentient,serif;color:#e6d4b4;text-transform:none;margin:0 0 6px}
+.tides-page .tides-screen p{font-size:14px;line-height:1.65;color:#b8bdaf;margin:0;max-width:860px}
+.tides-screen-number{font:9px/1.8 var(--mono);letter-spacing:.5px;color:#b7a685}
 .tides-ownership{margin-top:35px}
-.tides-modal .tides-ownership>h2{font:500 31px/1.2 Sentient,serif;color:#e6d4b4;margin:8px 0 22px}
+.tides-page .tides-ownership>h2{font:500 31px/1.2 Sentient,serif;color:#e6d4b4;margin:8px 0 22px}
 .tides-capabilities{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
 .tides-capability{border-top:1px solid #9c8d5740;padding-top:14px}
-.tides-modal .tides-capability h3{font:500 18px/1.3 Sentient,serif;text-transform:none;color:#e6d4b4;margin:7px 0 8px}
-.tides-modal .tides-capability p{font-size:14px;line-height:1.7;margin:0 0 14px;color:#b8bdaf}
-.tides-modal .tides-tools{list-style:none;display:flex;flex-wrap:wrap;gap:5px;padding:0;margin:0}
-.tides-modal .tides-tools li{font:10px/1.5 var(--mono);padding:4px 7px;border:1px solid #9c8d5740;border-radius:3px;color:#b9beb1;margin:0}
+.tides-page .tides-capability h3{font:500 18px/1.3 Sentient,serif;text-transform:none;color:#e6d4b4;margin:7px 0 8px}
+.tides-page .tides-capability p{font-size:14px;line-height:1.7;margin:0 0 14px;color:#b8bdaf}
+.tides-page .tides-tools{list-style:none;display:flex;flex-wrap:wrap;gap:5px;padding:0;margin:0}
+.tides-page .tides-tools li{font:10px/1.5 var(--mono);padding:4px 7px;border:1px solid #9c8d5740;border-radius:3px;color:#b9beb1;margin:0}
 .tides-leadership{display:grid;grid-template-columns:180px 1fr;align-items:center;gap:20px;background:#1b2925;border-left:3px solid #dbc69e;padding:19px 22px;margin-top:27px}
-.tides-modal .tides-leadership p{font-size:15px;line-height:1.7;color:#c4c7b9;margin:0}
-.tides-modal .modal-return{background:transparent;color:#e6d4b4;border-color:#a890535c;margin-top:25px}
+.tides-page .tides-leadership p{font-size:15px;line-height:1.7;color:#c4c7b9;margin:0}
 @media(max-width:760px){
-  .tides-modal .project-modal-content{padding:27px 20px}
-  .tides-hero{grid-template-columns:1fr;gap:22px;margin-bottom:25px}
-  .tides-modal .tides-intro h1{font-size:60px;letter-spacing:-2px;margin-top:12px}
-  .tides-modal .tides-kicker{font-size:9px;letter-spacing:.5px}
-  .tides-metrics{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;border-left:0;border-top:1px solid #9c8d5740;padding:19px 0 0}
+  .tides-page .station-content{padding:27px 20px}
+  .tides-hero{grid-template-columns:1fr;gap:10px;margin-bottom:25px}
+  .tides-page .tides-intro h1{font-size:60px;letter-spacing:-2px;margin-top:12px}
+  .tides-page .tides-kicker{font-size:9px;letter-spacing:.5px}
+  .tides-metrics{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;border-left:0;border-top:1px solid #9c8d5740;padding:19px 0 0;margin-top:10px}
   .tides-metrics dd{font-size:36px}.tides-metrics dt{font-size:10px}
-  .tides-tabs button{flex:0 0 auto;padding:11px 13px}
-  .tides-image-link{aspect-ratio:1.55;padding:6px}
-  .tides-screen figcaption{padding:17px;display:block}
-  .tides-modal .tides-screen h3{font-size:21px}
-  .tides-screen-number{display:block;margin-top:11px}
+  .tides-tabs button{min-height:44px;padding:5px 2px;font-size:10px}
+  .tides-image-link{aspect-ratio:1.75;padding:4px}
+  .tides-screen figcaption{grid-template-columns:1fr;padding:14px 15px}
+  .tides-page .tides-screen h3{font-size:21px}
   .tides-capabilities{grid-template-columns:1fr;gap:23px}
   .tides-leadership{grid-template-columns:1fr;gap:9px;padding:17px}
 }
 
 .tides-story{display:grid;grid-template-columns:1fr 1fr;gap:28px 36px;margin-top:35px;padding-bottom:30px;border-bottom:1px solid #9c8d5740}
 .tides-story-section:last-child{grid-column:1/-1}
-.tides-modal .tides-story h2{font:500 25px/1.25 Sentient,serif;color:#e6d4b4;letter-spacing:-.4px;margin:9px 0 12px}
-.tides-modal .tides-story p{font-size:16px;line-height:1.85;color:#b8bdaf;margin:0;max-width:940px}
-.tides-modal .tides-story-illustration{display:block;width:100%;height:auto;max-height:166px;object-fit:contain;margin:16px 0 18px;border:0;border-radius:0}
+.tides-page .tides-story h2{font:500 25px/1.25 Sentient,serif;color:#e6d4b4;letter-spacing:-.4px;margin:9px 0 12px}
+.tides-page .tides-story p{font-size:16px;line-height:1.85;color:#b8bdaf;margin:0;max-width:940px}
+.tides-page .tides-story-illustration{display:block;width:100%;height:auto;max-height:166px;object-fit:contain;margin:16px 0 18px;border:0;border-radius:0}
 .tides-engineering{margin-top:12px;padding-top:28px;border-top:1px solid #9c8d5740}
-.tides-modal .tides-engineering h2{font-size:clamp(25px,2.7vw,31px);margin:12px 0 16px}
-.tides-modal .tides-engineering p{font-size:16px;max-width:940px}
-.tides-modal .tides-pick-guide{display:block;width:100%;max-width:660px;height:auto;object-fit:contain;margin:22px auto 8px;border:1px solid #9c8d5740;border-radius:6px}
-@media(max-width:760px){.tides-story{grid-template-columns:1fr;gap:25px}.tides-story-section:last-child{grid-column:auto}.tides-modal .tides-story h2{font-size:23px}.tides-modal .tides-story p{font-size:15px}}
-.tides-modal .project-modal-content :is(h1,h2,h3){font-family:Nippo,sans-serif;letter-spacing:-.02em}
+.tides-page .tides-engineering h2{font-size:clamp(25px,2.7vw,31px);margin:12px 0 16px}
+.tides-page .tides-engineering p{font-size:16px;max-width:940px}
+.tides-page .tides-pick-guide{display:block;width:100%;max-width:660px;height:auto;object-fit:contain;margin:22px auto 8px;border:1px solid #9c8d5740;border-radius:6px}
+@media(max-width:760px){.tides-story{grid-template-columns:1fr;gap:25px}.tides-story-section:last-child{grid-column:auto}.tides-page .tides-story h2{font-size:23px}.tides-page .tides-story p{font-size:15px}}
+.tides-page .station-content :is(h1,h2,h3){font-family:Nippo,sans-serif;letter-spacing:-.02em}

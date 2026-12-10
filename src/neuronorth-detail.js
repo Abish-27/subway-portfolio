@@ -1,4 +1,5 @@
 import './neuronorth-detail.css';
+import { configureYouTubeEmbed } from './youtube-playback.js';
 
 export function renderNeuroNorthDetail(container, project) {
   const make = (tag, className, text) => {
@@ -9,7 +10,7 @@ export function renderNeuroNorthDetail(container, project) {
   };
   const hero = make('header', 'neuro-hero');
   hero.append(make('p', 'neuro-kicker', project.meta));
-  const title = make('h1', '', project.title); title.id = 'modal-title';
+  const title = make('h1', '', project.title); title.id = 'station-title';
   hero.append(title, make('p', 'neuro-lead', project.tagline), make('p', 'neuro-overview', project.body));
   const links = make('div', 'detail-links');
   project.links.forEach(link => {
@@ -22,7 +23,7 @@ export function renderNeuroNorthDetail(container, project) {
     const demo = make('section', 'neuro-video');
     demo.append(make('p', 'neuro-kicker', 'Project video'), make('h2', '', 'NeuroNorth in action'));
     const player = make('iframe');
-    player.src = project.video.embedUrl;
+    configureYouTubeEmbed(player, project.video.embedUrl);
     player.title = 'NeuroNorth project video on YouTube';
     player.loading = 'lazy';
     player.allow = 'accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';

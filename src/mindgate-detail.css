@@ -1,40 +1,40 @@
-.mindgate-modal .project-modal-content{max-width:1280px;padding:42px 4.5% 38px}
-.mindgate-modal p{font-family:'Bespoke Slab',serif}
-.mindgate-modal .mindgate-kicker{font:500 10px/1.7 Nippo,sans-serif;text-transform:uppercase;letter-spacing:1.1px;color:#b7a685;margin:0 0 10px}
+.mindgate-page .station-content{max-width:1280px;padding:42px 4.5% 38px}
+.mindgate-page p{font-family:'Bespoke Slab',serif}
+.mindgate-page .mindgate-kicker{font:500 10px/1.7 Nippo,sans-serif;text-transform:uppercase;letter-spacing:1.1px;color:#b7a685;margin:0 0 10px}
 .mindgate-hero{padding-bottom:32px}
-.mindgate-modal .mindgate-hero h1{font:500 clamp(35px,4.5vw,60px)/1.12 Nippo,sans-serif;letter-spacing:-.03em;color:#e6d4b4;margin:10px 0 22px;text-shadow:none}
-.mindgate-modal .mindgate-intro{font-size:17px;line-height:1.8;color:#c4c7b9;max-width:750px;margin:0}
+.mindgate-page .mindgate-hero h1{font:500 clamp(35px,4.5vw,60px)/1.12 Nippo,sans-serif;letter-spacing:-.03em;color:#e6d4b4;margin:10px 0 22px;text-shadow:none}
+.mindgate-page .mindgate-intro{font-size:17px;line-height:1.8;color:#c4c7b9;max-width:750px;margin:0}
 .mindgate-context{margin:0;padding:0 0 0 25px;border-left:1px solid #9c8d5740;display:grid;gap:21px}
 .mindgate-context dt{font:10px Nippo,sans-serif;color:#b7a685;text-transform:uppercase;letter-spacing:1px;margin-bottom:7px}
 .mindgate-context dd{font:14px/1.65 Nippo,sans-serif;color:#e6d4b4;margin:0}
 .mindgate-build{border-top:1px solid #9c8d5740;padding-top:28px}
-.mindgate-modal h2{font:500 clamp(24px,3vw,32px)/1.3 Nippo,sans-serif;letter-spacing:-.02em;color:#e6d4b4;margin:0 0 14px}
-.mindgate-modal .mindgate-project-intro{font-size:16px;line-height:1.8;max-width:850px;margin:0 0 25px}
+.mindgate-page h2{font:500 clamp(24px,3vw,32px)/1.3 Nippo,sans-serif;letter-spacing:-.02em;color:#e6d4b4;margin:0 0 14px}
+.mindgate-page .mindgate-project-intro{font-size:16px;line-height:1.8;max-width:850px;margin:0 0 25px}
 .mindgate-layers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .mindgate-layer{padding:22px;background:#172320;border:1px solid #9c8d5733;border-radius:5px}
 .mindgate-layer-top{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#b7a685;font:10px/1.6 Nippo,sans-serif;letter-spacing:.4px}
 .mindgate-layer-top span:first-child{color:#dbc69e}
-.mindgate-modal .mindgate-layer h3{font:500 21px/1.3 Nippo,sans-serif;text-transform:none;color:#e6d4b4;margin:17px 0 12px}
-.mindgate-modal .mindgate-layer p{font-size:15px;line-height:1.8;color:#b8bdaf;margin:0}
+.mindgate-page .mindgate-layer h3{font:500 21px/1.3 Nippo,sans-serif;text-transform:none;color:#e6d4b4;margin:17px 0 12px}
+.mindgate-page .mindgate-layer p{font-size:15px;line-height:1.8;color:#b8bdaf;margin:0}
 .mindgate-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin:30px 0 35px}
 .mindgate-gallery figure{margin:0;min-width:0}
 .mindgate-photo{display:block;background:#090e10;border:1px solid #9c8d5740;border-radius:4px;overflow:hidden}
-.mindgate-modal .mindgate-photo img{width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;display:block;margin:0;border:0}
-.mindgate-modal .mindgate-gallery h3{font:500 17px/1.4 Nippo,sans-serif;text-transform:none;color:#e6d4b4;margin:14px 0 6px}
-.mindgate-modal .mindgate-gallery p{font-size:14px;line-height:1.75;margin:0;color:#b8bdaf}
+.mindgate-page .mindgate-photo img{width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;display:block;margin:0;border:0}
+.mindgate-page .mindgate-gallery h3{font:500 17px/1.4 Nippo,sans-serif;text-transform:none;color:#e6d4b4;margin:14px 0 6px}
+.mindgate-page .mindgate-gallery p{font-size:14px;line-height:1.75;margin:0;color:#b8bdaf}
 .mindgate-practice{display:grid;grid-template-columns:1fr 1fr;gap:35px;border-top:1px solid #9c8d5740;padding-top:28px}
-.mindgate-modal .mindgate-practice h2{font-size:23px;margin:0 0 12px}
-.mindgate-modal .mindgate-practice p:not(.mindgate-kicker){font-size:16px;line-height:1.8;margin:0}
+.mindgate-page .mindgate-practice h2{font-size:23px;margin:0 0 12px}
+.mindgate-page .mindgate-practice p:not(.mindgate-kicker){font-size:16px;line-height:1.8;margin:0}
 @media(max-width:760px){
-  .mindgate-modal .project-modal-content{padding:28px 22px 35px}
+  .mindgate-page .station-content{padding:28px 22px 35px}
   .mindgate-hero{grid-template-columns:1fr;gap:24px}
   .mindgate-context{grid-template-columns:1fr 1fr;gap:16px;border-left:0;border-top:1px solid #9c8d5740;padding:20px 0 0}
   .mindgate-context>div:last-child{grid-column:1/-1}
-  .mindgate-modal .mindgate-intro{font-size:16px}
+  .mindgate-page .mindgate-intro{font-size:16px}
   .mindgate-layers,.mindgate-practice{grid-template-columns:1fr;gap:17px}
   .mindgate-layer{padding:20px}
   .mindgate-gallery{gap:15px}
-  .mindgate-modal .mindgate-gallery h3{font-size:14px}
-  .mindgate-modal .mindgate-gallery p{font-size:13px}
-  .mindgate-modal .mindgate-practice p:not(.mindgate-kicker){font-size:15px}
+  .mindgate-page .mindgate-gallery h3{font-size:14px}
+  .mindgate-page .mindgate-gallery p{font-size:13px}
+  .mindgate-page .mindgate-practice p:not(.mindgate-kicker){font-size:15px}
 }

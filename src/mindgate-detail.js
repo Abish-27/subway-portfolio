@@ -1,4 +1,5 @@
 import './mindgate-detail.css';
+import { renderStationRole } from './station-role.js';
 
 export function renderMindgateDetail(container, project) {
   const make = (tag, className, text) => {
@@ -8,9 +9,9 @@ export function renderMindgateDetail(container, project) {
     return node;
   };
   const hero = make('header', 'mindgate-hero');
+  hero.append(renderStationRole(project.role, project.meta));
   const intro = make('div');
-  intro.append(make('p', 'mindgate-kicker', project.role));
-  const title = make('h1', '', 'Mindgate Solutions'); title.id = 'modal-title';
+  const title = make('h1', '', 'Mindgate Solutions'); title.id = 'station-title';
   intro.append(title, make('p', 'mindgate-intro', project.body));
   hero.append(intro); container.append(hero);
 

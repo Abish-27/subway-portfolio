@@ -1,0 +1,103 @@
+.silver-linings-page .band-intro .eyebrow {
+  color: var(--line-accent);
+}
+
+.silver-linings-page .band-intro .detail-links a {
+  border-color: #dfa64a55;
+  background: #342a1c;
+}
+
+.silver-linings-page .band-intro .detail-links a:hover {
+  background: #4b3821;
+}
+
+.band-show {
+  margin-top: 38px;
+  padding-top: 24px;
+  border-top: 1px solid #dfa64a38;
+}
+
+.silver-linings-page .band-show-heading h2 {
+  margin: 0 0 4px;
+  font-size: clamp(25px, 3vw, 36px);
+}
+
+.silver-linings-page .band-show-meta,
+.silver-linings-page .band-photo-credit {
+  margin: 0;
+  color: #bbb4a5;
+  font: 12px/1.5 var(--mono);
+}
+
+.band-photo-credit a {
+  color: #e8ca92;
+  text-underline-offset: .2em;
+}
+
+.band-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+  align-items: start;
+}
+
+.band-photo {
+  min-width: 0;
+  margin: 0;
+}
+
+.band-photo > a {
+  display: block;
+  background: #0b1112;
+  border: 1px solid #dfa64a38;
+  border-radius: 4px;
+}
+
+.band-photo > a:hover {
+  border-color: #e8ca92;
+}
+
+.band-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: contain;
+  border-radius: 3px;
+}
+
+.silver-linings-page .band-photo figcaption {
+  margin-top: 6px;
+}
+
+.band-more-photos {
+  margin-top: 13px;
+}
+
+.band-more-photos summary {
+  width: fit-content;
+  padding: 10px 12px;
+  border: 1px solid #dfa64a50;
+  border-radius: 4px;
+  color: #e8ca92;
+  cursor: pointer;
+  font: 12px/1.5 var(--mono);
+}
+
+.band-more-photos summary:focus-visible {
+  outline: 2px solid #e8ca92;
+  outline-offset: 3px;
+}
+
+.band-more-photos:not([open]) .band-fewer-label,
+.band-more-photos[open] .band-more-label {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .band-photo-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+}

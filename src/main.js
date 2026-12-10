@@ -1,4 +1,6 @@
 import './style.css';
+import { setupBackgroundMusic } from './background-music.js';
+import { watchYouTubePlayback } from './youtube-playback.js';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { buildProjectBillboards } from './stations/project-billboards.js';
@@ -14,97 +16,264 @@ import { prepareStationClock,prepareStationBench } from './stations/station-prop
 import { renderTidesDetail } from './tides-detail.js';
 import { renderMindgateDetail } from './mindgate-detail.js';
 import { renderNeuroNorthDetail } from './neuronorth-detail.js';
+import { renderWatchtowerDetail } from './watchtower-detail.js';
 import { renderBangerDetail } from './banger-detail.js';
+import { renderFlockDetail } from './flock-detail.js';
+import { renderGameDetail } from './game-detail.js';
+import { renderSilverLiningsDetail } from './silver-linings-detail.js';
 import { renderCoursework } from './coursework.js';
 import { renderCommunityGroups } from './community-detail.js';
+import { enableImagePreviews } from './image-viewer.js';
 import { createTransitMap } from './transit-map.js';
 import { TrainFleet } from './trains/train-fleet.js';
 import { createTrainPicker } from './trains/train-picker.js';
 
 const $ = id => document.getElementById(id);
+const setVideoPlaying = setupBackgroundMusic($('background-music'));
+let stopWatchingVideos = () => {};
 let active = -1;
 let transitMap = null;
 const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
 let reduced = motionPreference.matches;
 let journey = 0;
 let targetJourney = 0;
+let stationToOpen = null;
 const spacing = 28;
 const route = $('route');
-const contentByCity={toronto:projectRecords,...otherRoutes};
+const params = new URLSearchParams(location.search);
+const stationCatalog={toronto:projectRecords,...otherRoutes};
+const contentByCity=Object.fromEntries(Object.entries(cities).map(([id, city])=>[
+  id,
+  stationCatalog[id].filter(project=>city.stops.includes(project.name)),
+]));
 const maximumStops=Math.max(...Object.values(contentByCity).map(records=>records.length));
-let currentCity=cities[new URLSearchParams(location.search).get('city')]||cities.toronto;
+const initialCity = params.get('city');
+let inHall = !Object.hasOwn(cities, initialCity);
+let currentCity = inHall ? cities.toronto : cities[initialCity];
 let projects=contentByCity[currentCity.id];
-let inHall=!cities[new URLSearchParams(location.search).get('city')];
+let stationIndex = inHall ? -1 : projects.findIndex(project => project.id === params.get('station'));
+let inStation = stationIndex >= 0;
+let platformStartup;
 let boarding=null,boardElapsed=0,arrivalElapsed=2,sceneReady=false;
 let hoverHall=()=>{},boardHall=()=>{};
 let selectedObject=null,leaveTimer;
 const deskOrder=['mumbai','toronto','newyork','singapore'];
 const deskNames=['Work satchel','Computer','Handheld console','Drumsticks & sketchbook'];
-let showProjects=true;
 let changeEnvironment=()=>{};
 let resizeScene=()=>{};
+let finishPlatformIntro=()=>{};
 let prepareDestination=async()=>null,navigationRequest=0;
 let boardingRequested=false;
 
-function goToStation(index,instant=false) {
-  const distance = document.documentElement.scrollHeight - innerHeight;
-  window.scrollTo({ top: index / Math.max(1,currentCity.stops.length - 1) * distance, behavior: reduced||instant ? 'instant' : 'smooth' });
+function stationUrl(project, parameter = 'station') {
+  return `?${new URLSearchParams({city: currentCity.id, [parameter]: project.id})}`;
 }
+
+function platformUrl(cityId, preview) {
+  if (!cityId) return location.pathname;
+  const query = new URLSearchParams({ city: cityId });
+  if (preview) query.set('preview', preview);
+  return `?${query}`;
+}
+
+function isPlainLinkClick(event) {
+  return !event.defaultPrevented && event.button === 0 &&
+    !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+}
+
+function bindStationLink(link, project, index) {
+  link.href = stationUrl(project);
+  link.addEventListener('click', event => {
+    if (!isPlainLinkClick(event)) return;
+    event.preventDefault();
+    openStation(index);
+  });
+}
+
+function openStation(index, cityId = currentCity.id, push = true) {
+  if (inStation && currentCity.id === cityId && stationIndex === index) return;
+  closePageDialogs();
+  navigationRequest++;
+  stationToOpen = null;
+  if (push && !inHall && !inStation) {
+    history.replaceState({ ...history.state, platformStop: projects[active]?.id }, '');
+  }
+  inStation = true;
+  stationIndex = index;
+  inHall = false;
+  currentCity = cities[cityId];
+  projects = contentByCity[cityId];
+  const project = projects[index];
+  if (push) history.pushState(null, '', stationUrl(project));
+  updateCityUI();
+  renderStationPage(project);
+  showStation(index);
+  window.scrollTo({ top: 0, behavior: 'instant' });
+  const title = $('station-title');
+  title.tabIndex = -1;
+  title.focus({ preventScroll: true });
+}
+
+function showPlatform(cityId) {
+  if (inStation) closePageDialogs();
+  inStation = false;
+  stationIndex = -1;
+  inHall = !cityId;
+  if (cityId) currentCity = cities[cityId];
+  projects = contentByCity[currentCity.id];
+  $('station-page').hidden = true;
+  clearStationContent();
+  $('return-platform').hidden = true;
+  $('platform').hidden = false;
+}
+
+function closePageDialogs() {
+  document.querySelectorAll('dialog[open]').forEach(dialog => dialog.close());
+}
+
+function clearStationContent() {
+  stopWatchingVideos();
+  stopWatchingVideos = () => {};
+  $('station-content').replaceChildren();
+}
+
+function positionPlatform(preview) {
+  const index = inHall || !preview ? -1 : projects.findIndex(project => project.id === preview);
+  journey = targetJourney = Math.max(index, 0) * spacing;
+  if (index >= 0) {
+    goToStation(index);
+    showStation(index);
+  } else {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+}
+
+function goToStation(index, behavior = 'instant') {
+  if ($('station-displays').classList.contains('display-fallback')) {
+    displays[index].element.scrollIntoView({behavior, block:'start'});
+    showStation(index);
+    return;
+  }
+  const distance = document.documentElement.scrollHeight - innerHeight;
+  window.scrollTo({ top: index / Math.max(1,currentCity.stops.length - 1) * distance, behavior });
+}
+
+function visitStation(index) {
+  const hasRailway = sceneReady && !$('station-displays').classList.contains('display-fallback');
+  goToStation(index, hasRailway && !reduced ? 'smooth' : 'instant');
+  if (!hasRailway) {
+    openStation(index);
+    return;
+  }
+  stationToOpen = index;
+}
+
 let routeSignature='';
 function renderRouteControls(){
-  const signature=currentCity.id+currentCity.stops.join('|');
+  const signature=currentCity.id+(inStation?'station':'platform')+currentCity.stops.join('|');
   if(signature===routeSignature)return;
   routeSignature=signature;route.replaceChildren();
   currentCity.stops.forEach((name,index)=>{
-    const stop=element('button','',name);stop.setAttribute('aria-label',`Travel to ${name}`);
-    stop.addEventListener('click',()=>goToStation(index));route.append(stop);
+    const stop = element(inStation ? 'a' : 'button');
+    stop.append(element('span', 'route-label', name));
+    if (inStation) bindStationLink(stop, projects[index], index);
+    else {
+      stop.type = 'button';
+      stop.setAttribute('aria-label', `Travel to ${name}`);
+      stop.setAttribute('aria-description', 'Opens the exhibit after arrival');
+      stop.addEventListener('click', () => visitStation(index));
+    }
+    route.append(stop);
   });
   document.querySelector('.scroll-space').style.height=`${Math.max(440,currentCity.stops.length*140)}vh`;
-  active=-1;showStation(0);
+  active = -1;
+  showStation(inStation ? stationIndex : 0);
 }
 function updateCityUI(){
+  document.body.dataset.view = inStation ? 'station' : inHall ? 'hall' : 'line';
+  document.body.dataset.city = currentCity.id;
+  document.documentElement.style.setProperty('--line-accent',currentCity.color);
   renderRouteControls();
-  document.body.dataset.view=inHall?'hall':'line';
+  document.querySelector('.masthead').hidden = inHall || inStation;
   $('landing').hidden=!inHall;
   document.querySelector('.skip').href=inHall?'#object-targets':'#route';
   document.querySelector('.skip').textContent=inHall?'Skip to counter objects':'Skip to station controls';
-  document.documentElement.style.setProperty('--line-accent',currentCity.color);
-  document.body.dataset.city=currentCity.id;
-  $('line-code').textContent=currentCity.code;
-  $('line-title').textContent=currentCity.line.toUpperCase();
-  $('line-city').textContent=currentCity.city.toUpperCase();
   $('city-caption').textContent=currentCity.city.toUpperCase();
   $('city-character').textContent=currentCity.character;
   $('city-description').textContent=currentCity.character;
-  $('scene').setAttribute('aria-label',inHall?'Abish Central ticket hall with four route gates, a ticket counter and warm overhead lighting':`${currentCity.city} station environment with a train on the right and platforms on the left`);
-  $('station-displays').hidden=inHall||!showProjects;
-  $('exhibit-toggle').disabled=false;
-  $('exhibit-toggle').hidden=false;
-  $('exhibit-toggle').setAttribute('aria-pressed',String(showProjects));
-  $('exhibit-toggle').textContent=showProjects?'Hide station displays':'Show station displays';
+  $('scene').setAttribute('aria-label',inHall?'Abish Kulkarni Station ticket hall with route gates, a ticket counter and warm overhead lighting':`${currentCity.city} station environment with a train on the right and platforms on the left`);
+  $('station-displays').hidden = inHall;
   document.querySelectorAll('[data-city-choice]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.cityChoice===currentCity.id)));
-  [...route.children].forEach((button,index)=>{button.textContent=currentCity.stops[index];button.setAttribute('aria-label',`Travel to ${currentCity.stops[index]}`);});
-  document.title=inHall?'Abish Central — Choose your line':`Abish Central — ${currentCity.city}`;
+  document.title=inHall?'Abish Kulkarni':`Abish Central — ${currentCity.city}`;
   transitMap?.setCurrent(inHall?null:currentCity.id,Math.max(0,active));
 }
-async function setDestination(id,push=true){
+async function setDestination(id,push=true,preview=null){
   if(!sceneReady)return false;
+  stationToOpen = null;
   const request=++navigationRequest;
   $('loading').hidden=false;
   let prepared;
-  try{prepared=await prepareDestination(cities[id]?id:null);}catch(error){console.error('Unable to prepare destination:',error);if(request===navigationRequest){$('loading').hidden=true;$('scene-error').hidden=false;}return;}
+  try{prepared=await prepareDestination(id);}catch(error){console.error('Unable to prepare destination:',error);if(request===navigationRequest){$('loading').hidden=true;$('scene-error').hidden=false;}return;}
   if(request!==navigationRequest)return;
-  inHall=!cities[id];if(!inHall)currentCity=cities[id];
-  projects=contentByCity[currentCity.id];buildAccessibleDisplays();
-  boarding=null;revealTicket(null);boardElapsed=0;arrivalElapsed=2;$('landing').classList.remove('is-travelling');showProjects=!inHall;journey=targetJourney=0;
+  showPlatform(id);buildAccessibleDisplays();
+  boarding=null;revealTicket(null);boardElapsed=0;arrivalElapsed=2;$('landing').classList.remove('is-travelling');
   document.querySelectorAll('[data-ticket-city], [data-object-city]').forEach(button=>{button.disabled=!sceneReady;button.classList.remove('is-boarding');});
   $('ticket-options').removeAttribute('aria-busy');$('ticket-status').textContent='Hover or select an object to reveal your ticket.';
-  if(push)history.pushState(null,'',inHall?location.pathname:`?city=${currentCity.id}`);
-  updateCityUI();changeEnvironment(prepared);resizeScene();window.scrollTo(0,0);$('loading').hidden=true;$('scene-error').hidden=true;
+  if(push)history.pushState(null,'',platformUrl(id,preview));
+  updateCityUI();positionPlatform(preview);changeEnvironment(prepared);resizeScene();$('loading').hidden=true;$('scene-error').hidden=true;
   return true;
 }
-window.addEventListener('popstate',()=>setDestination(new URLSearchParams(location.search).get('city'),false));
-document.querySelector('.identity').addEventListener('click',event=>{event.preventDefault();setDestination(null);});
+
+async function openPlatform(cityId, preview, push = true) {
+  if (!platformStartup) {
+    if (push) history.pushState(null, '', platformUrl(cityId, preview));
+    showPlatform(cityId);
+    updateCityUI();
+    platformStartup = initializePlatform(preview);
+    await platformStartup;
+    return !inStation && currentCity.id === cityId;
+  }
+
+  const request = ++navigationRequest;
+  await platformStartup;
+  if (request !== navigationRequest) return false;
+  finishPlatformIntro();
+  if (sceneReady) return setDestination(cityId, push, preview);
+
+  if (!$('station-displays').classList.contains('display-fallback')) return false;
+  if (push) history.pushState(null, '', platformUrl(cityId, preview));
+  showPlatform(cityId || currentCity.id);
+  buildAccessibleDisplays();
+  setDisplayFallback();
+  updateCityUI();
+  positionPlatform(preview);
+  return true;
+}
+
+window.addEventListener('popstate', event => {
+  const query = new URLSearchParams(location.search);
+  const cityId = Object.hasOwn(cities, query.get('city')) ? query.get('city') : null;
+  const index = cityId ? contentByCity[cityId].findIndex(project => project.id === query.get('station')) : -1;
+  if (index >= 0) {
+    openStation(index, cityId, false);
+    return;
+  }
+  const preview = query.get('preview') || event.state?.platformStop;
+  if (inStation || cityId !== (inHall ? null : currentCity.id) || preview) {
+    openPlatform(cityId, preview, false);
+  }
+});
+$('return-platform').addEventListener('click', async event => {
+  if (!isPlainLinkClick(event)) return;
+  event.preventDefault();
+  if (await openPlatform(currentCity.id, projects[stationIndex].id)) {
+    route.children[active]?.focus({ preventScroll: true });
+  }
+});
+document.querySelector('.identity').addEventListener('click', async event => {
+  event.preventDefault();
+  if (await setDestination(null)) $('object-targets').focus({preventScroll:true});
+});
 document.querySelectorAll('[data-city-choice]').forEach(button=>button.addEventListener('click',()=>setDestination(button.dataset.cityChoice)));
 function revealTicket(id){
   if(boarding)return;
@@ -150,19 +319,17 @@ function startBoarding(id){
   document.querySelectorAll('[data-ticket-city], [data-object-city]').forEach(ticket=>ticket.disabled=true);
   $('ticket-options').setAttribute('aria-busy','true');$('ticket-status').textContent=`Ticket issued — boarding ${cities[id].line}…`;
 }
-$('exhibit-toggle').addEventListener('click',()=>{showProjects=!showProjects;updateCityUI();resizeScene();});
 updateCityUI();
 
 function showStation(index) {
   if (index === active) return;
   active = index;
   transitMap?.setCurrent(inHall ? null : currentCity.id,index);
-  [...route.children].forEach((button, i) => {
-    if (i === index){button.setAttribute('aria-current', 'step');route.scrollTo({left:Math.max(0,button.offsetLeft-route.clientWidth/2+button.clientWidth/2),behavior:reduced?'instant':'smooth'});}
-    else button.removeAttribute('aria-current');
+  [...route.children].forEach((stop, i) => {
+    if (i === index){stop.setAttribute('aria-current', inStation ? 'page' : 'step');route.scrollTo({left:Math.max(0,stop.offsetLeft-route.clientWidth/2+stop.clientWidth/2),behavior:inStation||reduced?'instant':'smooth'});}
+    else stop.removeAttribute('aria-current');
   });
 }
-showStation(0);
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -170,27 +337,92 @@ function element(tag, className, text) {
   if (text) node.textContent = text;
   return node;
 }
-const projectModal = $('project-modal');
-function openProject(project, index, trigger) {
-  const content = $('project-modal-content');
-  content.replaceChildren();
-  projectModal.classList.toggle('tides-modal', project.id === 'tides');
-  projectModal.classList.toggle('mindgate-modal', project.id === 'mindgate');
-  projectModal.classList.toggle('neuronorth-modal', project.id === 'neuronorth');
-  projectModal.classList.toggle('banger-modal', project.id === 'banger-generator');
-  $('modal-station').textContent = `${currentCity.line.toUpperCase()} / STOP ${String(index+1).padStart(2,'0')}`;
-  if (project.id === 'tides') {
+
+function detailLinks(links) {
+  const group = element('div', 'detail-links');
+  for (const link of links) {
+    const anchor = element('a', '', `${link.label} ↗`);
+    anchor.href = link.url;
+    anchor.target = '_blank';
+    anchor.rel = 'noopener noreferrer';
+    group.append(anchor);
+  }
+  return group;
+}
+
+function featureList(items) {
+  const list = element('ul');
+  for (const item of items) {
+    const row = element('li');
+    row.append(element('strong', '', item.detail ? `${item.label}. ` : item.label));
+    if (item.detail) row.append(item.detail);
+    if (item.resources) {
+      const { title, items: resourceItems, links } = item.resources;
+      const more = element('details', 'modal-feature-more');
+      const summary = element('summary');
+      summary.append(element('span', 'modal-feature-more-label', 'View more'),
+        element('span', 'modal-feature-less-label', 'View less'));
+      const resources = element('section', 'modal-feature-resources');
+      resources.append(element('h4', '', title), featureList(resourceItems));
+      if (links?.length) resources.append(detailLinks(links));
+      more.append(summary, resources);
+      row.append(more);
+    }
+    list.append(row);
+  }
+  return list;
+}
+
+function renderStationPage(project) {
+  const page = $('station-page');
+  const content = $('station-content');
+  page.className = 'station-page';
+  clearStationContent();
+  document.title = `${project.name} - Abish Kulkarni`;
+  $('platform').hidden = true;
+  page.hidden = false;
+  const returnLink = $('return-platform');
+  returnLink.href = stationUrl(project, 'preview');
+  returnLink.hidden = false;
+
+  if (project.pending) {
+    const heading = element('header', 'modal-heading');
+    const title = element('h1', '', project.title || project.name);
+    title.id = 'station-title';
+    heading.append(
+      element('div', 'eyebrow', project.category),
+      title,
+      element('p', 'modal-tagline', 'Station under construction'),
+    );
+    content.append(heading);
+  } else if (project.id === 'tides') {
+    page.classList.add('tides-page');
     renderTidesDetail(content, project);
   } else if (project.id === 'mindgate') {
+    page.classList.add('mindgate-page');
     renderMindgateDetail(content, project);
   } else if (project.id === 'neuronorth') {
+    page.classList.add('neuronorth-page');
     renderNeuroNorthDetail(content, project);
+  } else if (project.id === 'watchtower') {
+    page.classList.add('watchtower-page');
+    renderWatchtowerDetail(content, project, detailLinks(project.links));
   } else if (project.id === 'banger-generator') {
+    page.classList.add('banger-page');
     renderBangerDetail(content, project);
+  } else if (project.id === 'flock') {
+    page.classList.add('flock-page');
+    renderFlockDetail(content, project, detailLinks(project.links));
+  } else if (currentCity.id === 'newyork') {
+    page.classList.add('game-page');
+    renderGameDetail(content, project, detailLinks(project.links), featureList);
+  } else if (project.id === 'bands') {
+    page.classList.add('silver-linings-page');
+    renderSilverLiningsDetail(content, project);
   } else {
   const heading = element('header', 'modal-heading');
   if (project.location) heading.append(element('span', 'modal-location', project.location));
-  const title = element('h1', '', project.title || project.name); title.id = 'modal-title';
+  const title = element('h1', '', project.title || project.name); title.id = 'station-title';
   heading.append(element('div', 'eyebrow', project.category), title, element('p', 'modal-tagline', project.tagline || project.summary));
   if (project.meta) heading.append(element('p', 'modal-meta', project.meta));
   if (project.metrics?.length) {
@@ -207,11 +439,7 @@ function openProject(project, index, trigger) {
   const tags = element('ul', 'tags');
   project.stack.forEach(tag => tags.append(element('li', '', tag)));
   heading.append(tags);
-  if (project.links?.length) {
-    const links = element('div', 'detail-links');
-    project.links.forEach(link => { const a = element('a', '', `${link.label} ↗`); a.href = link.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; links.append(a); });
-    heading.append(links);
-  }
+  if (project.links?.length) heading.append(detailLinks(project.links));
   content.append(heading);
   const overview = element('section', 'modal-overview');
   overview.append(element('h2', '', 'Overview'));
@@ -219,7 +447,7 @@ function openProject(project, index, trigger) {
     const list = element('ul', 'modal-overview-list');
     project.overviewItems.forEach(item => list.append(element('li', '', item)));
     overview.append(list);
-  } else overview.append(element('p', '', project.body||(project.pending?'Content has not been added yet.':'')));
+  } else overview.append(element('p', '', project.body));
   content.append(overview);
   if (project.communityGroups?.length) {
     renderCommunityGroups(content,project.communityGroups);
@@ -247,36 +475,24 @@ function openProject(project, index, trigger) {
     breakdown.append(element('h2', '', project.featuresTitle || (currentCity.id==='mumbai'?'Experience details':'Inside the build')));
     project.featureSections.forEach(section => {
       const block = element('section', 'modal-feature');
-      block.append(element('h3', '', section.title));
-      const list = element('ul');
-      section.items.forEach(item => { const li = element('li'); li.append(element('strong','',item.detail ? `${item.label}. ` : item.label)); if(item.detail)li.append(item.detail); list.append(li); });
-      block.append(list);breakdown.append(block);
+      const heading = element('h3', '', section.title);
+      if (section.period) {
+        const header = element('header', 'modal-feature-heading');
+        header.append(heading, element('span', 'modal-feature-period', section.period));
+        block.append(header);
+      } else block.append(heading);
+      block.append(featureList(section.items));
+      breakdown.append(block);
     });
     content.append(breakdown);
   }
   }
   }
-  const returnButton = element('button', 'modal-return', '← RETURN TO PLATFORM');
-  returnButton.addEventListener('click', () => projectModal.close());
-  content.append(returnButton);
-  projectModal.returnFocus = trigger;
-  document.body.classList.add('project-modal-open');
-  projectModal.showModal();
-  projectModal.scrollTop = 0;
-  if (!reduced) projectModal.animate([{opacity:0,transform:'translateY(18px) scale(.98)'},{opacity:1,transform:'translateY(0) scale(1)'}],{duration:260,easing:'ease-out'});
+  enableImagePreviews(content);
+  stopWatchingVideos = watchYouTubePlayback(content, setVideoPlaying);
+  document.body.classList.remove('booting', 'intro-revealing');
 }
-$('modal-close').addEventListener('click', () => projectModal.close());
-projectModal.addEventListener('close', () => {
-  projectModal.querySelectorAll('.neuro-video iframe').forEach(player=>player.remove());
-  document.body.classList.remove('project-modal-open');
-  projectModal.returnFocus?.focus({preventScroll:true});
-});
-projectModal.addEventListener('click', event => {
-  if (event.target !== projectModal) return;
-  const rect = projectModal.getBoundingClientRect();
-  if(event.clientX<rect.left || event.clientX>rect.right || event.clientY<rect.top || event.clientY>rect.bottom) projectModal.close();
-});
-// Accessible HTML equivalents of the physical project boards and popup triggers.
+// Accessible HTML equivalents of the physical project boards.
 let displays=[];
 function buildAccessibleDisplays(){
   $('station-displays').replaceChildren();
@@ -289,18 +505,18 @@ function buildAccessibleDisplays(){
   top.append(element('span', '', `${String(index+1).padStart(2,'0')} / ${currentCity.line.toUpperCase()}`), element('span', '', 'STATION EXHIBIT'));
   const body = element('div', 'display-body');
   const title = element('h2', '', project.name); title.id = `title-${project.id}`;
-  body.append(element('div', 'project-category', project.category), title, element('p', '', project.summary));
-  const viewMore = element('button', 'display-view-more', 'VIEW MORE  ↗');
+  body.append(element('div', 'project-category', project.category), title,
+    element('p', '', project.pending ? 'Station under construction' : project.summary));
+  const viewMore = element('a', 'display-view-more', 'VIEW MORE  ↗');
+  bindStationLink(viewMore, project, index);
   viewMore.setAttribute('aria-label', `View more about ${project.name}`);
-  viewMore.setAttribute('aria-haspopup', 'dialog');
-  viewMore.addEventListener('click', () => openProject(project,index,viewMore));
   body.append(viewMore);
   const tags = element('ul', 'tags');
   project.stack.slice(0, 5).forEach(tag => tags.append(element('li', '', tag)));
   body.append(tags);
   let imageIndex = 0;
   const gallery = element('div', 'display-gallery');
-  const image = element('img');image.loading='lazy';if(project.images.length){image.src=project.previewImage||project.images[0].src;image.alt=project.images[0].caption;}else image.hidden=true;
+  const image = element('img');image.loading='lazy';if(project.images.length){image.src=project.previewImage||project.images[0].src;image.alt=project.images[0].caption;image.dataset.fullImage=project.images[0].src;}else image.hidden=true;
   const controls = element('div', 'display-gallery-controls');
   const caption = element('span', '', `01 / 0${project.images.length}`);
   controls.append(caption);
@@ -311,52 +527,28 @@ function buildAccessibleDisplays(){
       button.addEventListener('click', () => {
         imageIndex = (imageIndex + direction + project.images.length) % project.images.length;
         image.src = project.images[imageIndex].src; image.alt = project.images[imageIndex].caption;
+        image.dataset.fullImage = project.images[imageIndex].src;
         caption.textContent = `0${imageIndex + 1} / 0${project.images.length}`;
       });
       controls.append(button);
     }
   }
-  gallery.append(image, controls);body.append(gallery);
+  gallery.append(image, controls);
+  if (project.images.length) body.append(gallery);
   board.append(top,body);
   $('station-displays').append(board);
   return {element:board,index};
   });
+  enableImagePreviews($('station-displays'));
 }
-buildAccessibleDisplays();
-transitMap = createTransitMap({
-  cities, records:contentByCity, trigger:$('index-toggle'),
-  isReduced:()=>reduced,
-  onTravel:async(cityId,index)=>{
-    if(!sceneReady)throw new Error('The station is still loading. Please try again in a moment.');
-    if(cityId===null){if(await setDestination(null)!==true)throw new Error('Unable to return to Central.');return ()=>document.querySelector('.identity').focus({preventScroll:true});}
-    if(inHall||cityId!==currentCity.id){
-      if(await setDestination(cityId) !== true)throw new Error('Unable to prepare this line. Please try again.');
-    }
-    goToStation(index,true);
-    return ()=>document.querySelector(`#route button:nth-child(${index+1})`)?.focus({preventScroll:true});
-  },
-});
-transitMap.setCurrent(inHall?null:currentCity.id,active);
-syncHallMotion();
-$('motion-toggle').setAttribute('aria-pressed', String(reduced));
-$('motion-toggle').textContent=reduced?'MOTION REDUCED':'REDUCE MOTION';
-function syncHallMotion(){ $('hall-motion-toggle').setAttribute('aria-pressed',String(reduced));$('hall-motion-toggle').textContent=reduced?'MOTION REDUCED':'REDUCE MOTION'; }
-$('hall-motion-toggle').addEventListener('click',()=>$('motion-toggle').click());
-motionPreference.addEventListener('change',event=>{
-  reduced=event.matches;syncHallMotion();
-  $('motion-toggle').setAttribute('aria-pressed',String(reduced));
-  $('motion-toggle').textContent=reduced?'MOTION REDUCED':'REDUCE MOTION';
-  onScroll();
-});
-$('motion-toggle').addEventListener('click', () => {
-  reduced = !reduced;
-  syncHallMotion();
-$('motion-toggle').setAttribute('aria-pressed', String(reduced));
-  $('motion-toggle').textContent = reduced ? 'MOTION REDUCED' : 'REDUCE MOTION';
-  onScroll();
-});
 function onScroll() {
+  if (inStation) return;
   if(inHall){targetJourney=0;return;}
+  if ($('station-displays').classList.contains('display-fallback')) {
+    const visibleStop = displays.findLast(({element}) => element.getBoundingClientRect().top <= innerHeight / 3);
+    showStation(visibleStop?.index ?? 0);
+    return;
+  }
   const range = document.documentElement.scrollHeight - innerHeight;
   const progress = THREE.MathUtils.clamp(scrollY / Math.max(1,range), 0, 1) * (currentCity.stops.length - 1);
   const segment = Math.min(Math.floor(progress), currentCity.stops.length - 2);
@@ -366,10 +558,7 @@ function onScroll() {
   targetJourney = (segment + eased) * spacing;
   if (reduced) { journey = Math.round(progress) * spacing; showStation(Math.round(progress)); }
 }
-window.addEventListener('scroll', onScroll, { passive: true });
-onScroll();
-
-async function startScene() {
+async function startScene(preview) {
   const quality=renderingProfile({mobile:matchMedia('(pointer: coarse)').matches||innerWidth<761});
   document.body.classList.toggle('mobile-rendering',quality.mobile);
   const adaptiveQuality=new FrameQuality(quality,devicePixelRatio);
@@ -387,7 +576,7 @@ async function startScene() {
   let pressPosition=null;
   let pendingPointer=null;
   const pickProject=event=>{
-    if(inHall||!showProjects||!sceneReady)return null;
+    if(inStation||inHall||!sceneReady)return null;
     const rect=renderer.domElement.getBoundingClientRect();
     pointer.set((event.clientX-rect.left)/rect.width*2-1,-(event.clientY-rect.top)/rect.height*2+1);
     raycaster.setFromCamera(pointer,camera);
@@ -396,15 +585,30 @@ async function startScene() {
     const hit=raycaster.intersectObjects(candidates,false)[0];
     return hit?.object.userData.projectIndex??null;
   };
-  renderer.domElement.addEventListener('pointerdown',event=>{pressPosition={x:event.clientX,y:event.clientY};});
-  renderer.domElement.addEventListener('pointerup',event=>{
-    if(!pressPosition)return;
-    const moved=Math.hypot(event.clientX-pressPosition.x,event.clientY-pressPosition.y)>8;
-    if(moved){pressPosition=null;return;}
-    pressPosition=null;const index=pickProject(event);
-    if(index!==null)openProject(projects[index],index,$('exhibit-toggle'));
+  renderer.domElement.addEventListener('pointerdown', event => {
+    pressPosition = event.isPrimary && event.button === 0
+      ? {id:event.pointerId, x:event.clientX, y:event.clientY, lastY:event.clientY, dragged:false}
+      : null;
   });
-  renderer.domElement.addEventListener('pointermove',event=>{if(event.pointerType!=='touch')pendingPointer={clientX:event.clientX,clientY:event.clientY};});
+  renderer.domElement.addEventListener('pointerup',event=>{
+    if (pressPosition?.id !== event.pointerId) return;
+    const moved = pressPosition.dragged || Math.hypot(event.clientX-pressPosition.x,event.clientY-pressPosition.y)>8;
+    pressPosition = null;
+    if (moved) return;
+    const index=pickProject(event);
+    if(index!==null)openStation(index);
+  });
+  renderer.domElement.addEventListener('pointermove', event => {
+    if (event.pointerType !== 'touch') {
+      pendingPointer = {clientX:event.clientX, clientY:event.clientY};
+      return;
+    }
+    if (inHall || !sceneReady || pressPosition?.id !== event.pointerId) return;
+    if (!pressPosition.dragged && Math.abs(event.clientY - pressPosition.y) <= 8) return;
+    pressPosition.dragged = true;
+    window.scrollBy({top:event.clientY - pressPosition.lastY, behavior:'instant'});
+    pressPosition.lastY = event.clientY;
+  });
   renderer.domElement.addEventListener('pointercancel',()=>{pressPosition=null;pendingPointer=null;});
   $('station-displays').classList.add('physical-display-access');
   renderer.setPixelRatio(adaptiveQuality.ratio);
@@ -505,6 +709,23 @@ async function startScene() {
       railParticles.reset();renderer.shadowMap.needsUpdate=true;return true;
     },
   });
+  window.addEventListener('pointerdown', () => { stationToOpen = null; }, {passive:true});
+  const travelKeys = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', 'Escape', 'Enter', ' ']);
+  window.addEventListener('keydown', event => {
+    if (travelKeys.has(event.key)) stationToOpen = null;
+  });
+  window.addEventListener('wheel', event => {
+    if (inStation || inHall || !sceneReady || trainPicker.dialog.open || $('station-index').open ||
+        !event.cancelable || event.ctrlKey || event.metaKey || event.shiftKey ||
+        Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+
+    // Natural scrolling reports a negative wheel delta for a downward gesture.
+    const unit = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16
+      : event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? innerHeight : 1;
+    event.preventDefault();
+    stationToOpen = null;
+    window.scrollBy({top:-event.deltaY * unit, behavior:'instant'});
+  }, {passive:false});
   await trainPicker.initialize();
   await landingFonts;
   let billboards,billboardsReadyCity;
@@ -541,31 +762,36 @@ async function startScene() {
   let reveal=inHall?createStationReveal(renderer):null;
   let revealElapsed=0;
   if(reveal)document.body.classList.add('intro-revealing');
+  finishPlatformIntro=()=>{
+    if(!reveal)return;
+    reveal.dispose();reveal=null;sceneReady=true;
+    document.body.classList.remove('intro-revealing');
+    document.querySelectorAll('[data-ticket-city], [data-object-city]').forEach(button=>button.disabled=false);
+    $('ticket-status').textContent='Hover or select an object to reveal your ticket.';
+  };
   function renderScene(dt){
     if(!reveal){renderer.render(scene,camera);return;}
     revealElapsed+=dt;
     const duration=reduced?.3:1.65;
     const progress=Math.min(1,revealElapsed/duration);
     reveal.render(scene,camera,progress,revealElapsed,reduced);
-    if(progress===1){
-      reveal.dispose();reveal=null;sceneReady=true;
-      document.body.classList.remove('intro-revealing');
-      document.querySelectorAll('[data-ticket-city], [data-object-city]').forEach(button=>button.disabled=false);
-      $('ticket-status').textContent='Hover or select an object to reveal your ticket.';
-    }
+    if(progress===1)finishPlatformIntro();
   }
   let environment;
+  let cameraJourney = journey;
+  const maxCameraLag = 4;
   changeEnvironment=bundle=>{
     routeCache.entries.delete(bundle.key);
     if(activeBundle&&activeBundle!==bundle){
       activeBundle.environment.root.removeFromParent();activeBundle.billboards.root.removeFromParent();routeCache.put(activeBundle.key,activeBundle);
     }
     activeBundle=bundle;environment=bundle.environment;billboards=bundle.billboards;billboardsReadyCity=bundle.key;
+    cameraJourney = journey;
     environment.reset?.();
     railParticles.reset();
     scene.add(billboards.root);
     railway.visible=!inHall;
-    billboards.root.visible=!inHall&&showProjects&&billboardsReadyCity===currentCity.id;
+    billboards.root.visible=!inHall&&billboardsReadyCity===currentCity.id;
     hoverHall=id=>environment.hover?.(id);boardHall=id=>environment.board?.(id);
     scene.add(environment.root);
     renderer.shadowMap.needsUpdate=true;
@@ -608,6 +834,7 @@ async function startScene() {
       entry.group.scale.setScalar(mobile?.75:1);
     });
     displays.forEach(display=>{if(display.mount)display.mount.visible=false;});
+    if (stationToOpen !== null) goToStation(stationToOpen);
     onScroll();
   }
   resizeScene=resize;
@@ -615,9 +842,9 @@ async function startScene() {
   document.addEventListener('visibilitychange',()=>{running=!document.hidden;lastFrame=lastMotionFrame=0;clock.getDelta();});
   function frame(now=performance.now()){
     requestAnimationFrame(frame);
-    if(!running || projectModal.open || trainPicker.dialog.open)return;
+    if(inStation || !running || trainPicker.dialog.open)return;
     if(resizePending){resizePending=false;resize();}
-    const moving=Boolean(boarding)||!inHall&&(Math.abs(journey-targetJourney)>.002||arrivalElapsed<1.1);
+    const moving=Boolean(boarding)||!inHall&&(Math.abs(journey-targetJourney)>.002||Math.abs(cameraJourney-journey)>.002||arrivalElapsed<1.1);
     if(!moving&&!reveal&&now-lastFrame<1000/30-1)return;
     const elapsed=lastFrame?now-lastFrame:16.7;lastFrame=now;
     if(moving&&lastMotionFrame&&adaptiveQuality.sample(now-lastMotionFrame,now)){
@@ -682,6 +909,13 @@ async function startScene() {
       if(boarding&&boardElapsed>=2.15&&!boardingRequested){boardingRequested=true;const id=boarding;setDestination(id).then(()=>{arrivalElapsed=0;document.querySelector(`[data-city-choice="${id}"]`).focus({preventScroll:true});});}return;
     }
     if(!reduced)journey=THREE.MathUtils.damp(journey,targetJourney,6,dt);
+    // Let the train pull ahead before the camera catches up. Keep it in frame
+    // even when a single scroll covers several stops.
+    cameraJourney = reduced ? journey : THREE.MathUtils.clamp(
+      THREE.MathUtils.damp(cameraJourney, journey, 4, dt),
+      journey - maxCameraLag,
+      journey + maxCameraLag,
+    );
     train.position.z=-journey;
     railParticles.update(dt,train.position.z,{enabled:!reduced,x:train.position.x,contacts:train.userData.railContacts,viewportHeight:innerHeight,pixelRatio:adaptiveQuality.ratio});
     const mobile=innerWidth<761;
@@ -692,19 +926,19 @@ async function startScene() {
     const cameraHeight=currentCity.id==='mumbai'?2.7:(mobile?2.5:2.35);
     arrivalElapsed+=dt;
     const arrival=reduced?1:THREE.MathUtils.smoothstep(arrivalElapsed,0,1.1);
-    camera.position.set(cameraX,cameraHeight,-journey+(showProjects?(mobile?21:17):17)+(1-arrival)*9);
+    camera.position.set(cameraX,cameraHeight,-cameraJourney+(mobile?21:17)+(1-arrival)*9);
     const fov=56+(1-arrival)*8;
     if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix();}
-    const viewX=['toronto','newyork'].includes(currentCity.id)?(mobile&&showProjects?-3.2:-.6):cameraX;
-    camera.lookAt(viewX,2.1,-journey-22);
+    const viewX=['toronto','newyork'].includes(currentCity.id)?(mobile?-3.2:-.6):cameraX;
+    camera.lookAt(viewX,2.1,-cameraJourney-22);
     sun.position.z=-journey+14;sun.target.position.z=-journey;
     const stationIndex=Math.min(currentCity.stops.length-1,Math.max(0,Math.round(journey/spacing)));
     showStation(stationIndex);
-    billboards.root.visible=showProjects&&billboardsReadyCity===currentCity.id;
+    billboards.root.visible=billboardsReadyCity===currentCity.id;
     billboards.update(journey);
     displays.forEach(display=>{
       const ahead=display.index*spacing-journey;
-      const visible=showProjects && ahead>-4 && ahead<spacing+8;
+      const visible=ahead>-4 && ahead<spacing+8;
       const inert=display.index!==stationIndex||!visible;
       if(display.element.inert!==inert)display.element.inert=inert;
     });
@@ -712,26 +946,68 @@ async function startScene() {
     renderer.render(scene,camera);
     recordFrame(elapsed);
 
+    if (stationToOpen !== null) {
+      const destination = stationToOpen * spacing;
+      const remaining = Math.max(Math.abs(targetJourney - destination), Math.abs(journey - destination), Math.abs(cameraJourney - destination));
+      if (remaining < .3) {
+        openStation(stationToOpen);
+      }
+    }
   }
   document.body.classList.remove('booting');
   $('loading').hidden=true;sceneReady=!reveal;
   document.querySelectorAll('[data-ticket-city], [data-object-city]').forEach(button=>button.disabled=!sceneReady);
   $('ticket-status').textContent=reveal?'ABISH CENTRAL / FINDING SIGNAL…':'Hover or select an object to reveal your ticket.';
-  const previewId=new URLSearchParams(location.search).get('preview');
-  if(!inHall&&previewId&&projects.some(project=>project.id===previewId)){
-    const index=projects.findIndex(project=>project.id===previewId);
-    window.scrollTo({top:index/(projects.length-1)*(document.documentElement.scrollHeight-innerHeight),behavior:'instant'});
-    onScroll();journey=targetJourney;
+  if (inStation) finishPlatformIntro();
+  if (!inStation && preview) {
+    positionPlatform(preview);
+    cameraJourney = journey;
   }
   frame();
 }
-startScene().catch(error=>{
-  document.body.classList.remove('booting','intro-revealing');
-  console.error('Unable to load railway scene:',error);$('loading').hidden=true;$('scene-error').hidden=false;
-  inHall=false;currentCity=cities.toronto;projects=contentByCity.toronto;buildAccessibleDisplays();showProjects=true;updateCityUI();
-  document.querySelectorAll('[data-city-choice]').forEach(button=>{button.disabled=true;});
-  $('exhibit-toggle').hidden=true;
+
+function setDisplayFallback() {
   $('station-displays').classList.add('display-fallback');
-  $('station-displays').replaceChildren(...displays.map(display=>{display.element.removeAttribute('style');display.element.inert=false;return display.element;}));
-  window.addEventListener('scroll',()=>{const range=document.documentElement.scrollHeight-innerHeight;showStation(Math.min(projects.length-1,Math.round(scrollY/Math.max(1,range)*(projects.length-1))));},{passive:true});
-});
+  $('scene-error').hidden = false;
+  document.querySelector('.scroll-space').hidden = true;
+  document.querySelectorAll('[data-city-choice]').forEach(button=>{button.disabled=true;});
+  displays.forEach(({element}) => { element.removeAttribute('style'); element.inert = false; });
+}
+
+function initializePlatform(preview) {
+  buildAccessibleDisplays();
+  transitMap = createTransitMap({
+    cities, records:contentByCity, trigger:$('index-toggle'),
+    isReduced:()=>reduced,
+    onTravel:async(cityId,index)=>{
+      if(!sceneReady)throw new Error('The station is still loading. Please try again in a moment.');
+      stationToOpen = null;
+      if(cityId===null){if(await setDestination(null)!==true)throw new Error('Unable to return to Central.');return ()=>$('object-targets').focus({preventScroll:true});}
+      if(inHall||cityId!==currentCity.id){
+        if(await setDestination(cityId) !== true)throw new Error('Unable to prepare this line. Please try again.');
+      }
+      goToStation(index);
+      return ()=>route.children[index]?.focus({preventScroll:true});
+    },
+  });
+  transitMap.setCurrent(inHall?null:currentCity.id,active);
+  motionPreference.addEventListener('change',event=>{
+    reduced = event.matches;
+    onScroll();
+  });
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  return startScene(preview).catch(error=>{
+    document.body.classList.remove('booting','intro-revealing');
+    console.error('Unable to load railway scene:',error);$('loading').hidden=true;
+    setDisplayFallback();
+    if (inStation) return;
+    inHall = false;
+    updateCityUI();
+    positionPlatform(preview);
+  });
+}
+
+if (inStation) renderStationPage(projects[stationIndex]);
+else platformStartup = initializePlatform(params.get('preview'));

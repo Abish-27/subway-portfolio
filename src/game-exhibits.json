@@ -1,0 +1,147 @@
+{
+  "graviton": {
+    "cover": {
+      "caption": "Graviton title screen",
+      "alt": "Graviton’s illustrated title screen surrounded by coloured particles",
+      "width": 2880,
+      "height": 1546
+    },
+    "sections": [
+      {
+        "title": "Gravity and maze routing",
+        "summary": "The arrow keys change the direction of gravity, turning floors and walls into new routes through the maze. Nearby particles react to the same shifts, so opening up a path can also change what’s moving toward you.",
+        "image": "graviton2.png",
+        "caption": "Inside the maze",
+        "alt": "Graviton Bob and coloured particles among obstacles in the blue maze",
+        "width": 794,
+        "height": 536,
+        "features": ["How It Plays", "Controlled Chaos"]
+      }
+    ]
+  },
+  "lunch-brake": {
+    "cover": {
+      "caption": "Lunch Brake title screen",
+      "alt": "Lunch Brake’s pixel-art food truck and high-score board",
+      "width": 1416,
+      "height": 1420
+    },
+    "sections": [
+      {
+        "title": "Matches and cascades",
+        "summary": "Gems arrive in stacks of three. Clear a matching line and the gems above it drop, which can set off another clear and build a scoring combo.",
+        "image": "lunch2.png",
+        "caption": "Game board and next-piece preview",
+        "alt": "The falling-gem board beside its next-piece preview, score and combo counter",
+        "width": 1446,
+        "height": 1448,
+        "features": ["Puzzle System", "Arcade Polish"]
+      },
+      {
+        "title": "High scores",
+        "summary": "The game saves high scores between runs and lets players enter their initials when they place on the leaderboard.",
+        "image": "lunch3.png",
+        "caption": "High-score entry",
+        "alt": "The Lunch Brake game-over screen with a prompt to enter initials for a new high score",
+        "width": 1446,
+        "height": 1458,
+        "features": ["Persistence"]
+      }
+    ]
+  },
+  "hunters-hollow": {
+    "cover": {
+      "caption": "Hunter’s Hollow cover art",
+      "alt": "Illustrated Hunter’s Hollow cover showing animals in a green forest",
+      "width": 315,
+      "height": 250
+    },
+    "sections": [
+      {
+        "title": "Bounty waves",
+        "summary": "The bounty list tells you which animals to find in each wave. Later waves bring faster animals and tighter ammo, so picking the right target matters more as you progress.",
+        "image": "hunters1.png",
+        "caption": "A bounty in progress",
+        "alt": "Forest gameplay with animals on screen and the bounty list and ammo counter along the top",
+        "width": 794,
+        "height": 453,
+        "features": ["Wave Pressure"]
+      },
+      {
+        "title": "The upgrade shop",
+        "summary": "Bounties earn cash to spend between waves. The shop offers equipment upgrades, including an extended magazine for carrying more ammo.",
+        "image": "hunters2.png",
+        "caption": "Shop between waves",
+        "alt": "The Hunter’s Hollow shop showing illustrated equipment upgrades and their prices",
+        "width": 794,
+        "height": 459
+      },
+      {
+        "title": "The Hunter’s Handbook",
+        "summary": "The in-game handbook introduces the controls, the bounty list and what happens when you hit the wrong target.",
+        "image": "hunters3.png",
+        "caption": "In-game field guide",
+        "alt": "A handwritten field guide explaining the controls and rules of Hunter’s Hollow",
+        "width": 944,
+        "height": 522,
+        "features": ["How It Plays"]
+      }
+    ]
+  },
+  "trial-in-error": {
+    "cover": {
+      "caption": "The start of a run",
+      "alt": "The player character in a top-down bedroom, with a list of plans for the day",
+      "width": 2918,
+      "height": 1616
+    },
+    "sections": [
+      {
+        "title": "One day, different endings",
+        "summary": "At the end of each run, the game shows how your decisions played out and rates the day out of five. You can try again and see how a different sequence of choices changes the outcome.",
+        "image": "tie3.png",
+        "caption": "End-of-run outcome",
+        "alt": "A recap of the player’s decisions with a two-star outcome and a Try Again button",
+        "width": 2854,
+        "height": 1646
+      },
+      {
+        "title": "Pixel art",
+        "summary": "Top-down pixel art gives the day its familiar rooms and objects. This screenshot shows one of the game’s sprites in the editor.",
+        "image": "tie2.png",
+        "caption": "Sprite artwork in the editor",
+        "alt": "A pixel-art editor open to a small, orange-toned framed illustration",
+        "width": 2930,
+        "height": 1802
+      }
+    ]
+  },
+  "midnight-assassin": {
+    "cover": {
+      "caption": "Midnight Assassin cover art",
+      "alt": "Midnight Assassin’s title above a pixel-art character with a red scarf",
+      "width": 315,
+      "height": 250
+    },
+    "sections": [
+      {
+        "title": "Patrols and sightlines",
+        "summary": "The guards patrol rooms with pools of light and dark areas between them. Watching their routes helps you decide when to move without being spotted.",
+        "image": "midnight2.png",
+        "caption": "Guard patrols in a dark room",
+        "alt": "A dark pixel-art room with guards moving near blue lights",
+        "width": 250,
+        "height": 139
+      },
+      {
+        "title": "Level design",
+        "summary": "Across multiple levels, different room layouts and guard positions change how you approach each encounter. Dagger combat and sound design are part of the stealth gameplay.",
+        "image": "midnight3.png",
+        "caption": "A level with multiple guard routes",
+        "alt": "An overhead level with several guards, walls and patches of blue light",
+        "width": 250,
+        "height": 141
+      }
+    ]
+  }
+}

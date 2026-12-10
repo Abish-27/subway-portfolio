@@ -47,7 +47,10 @@ export async function buildProjectBillboards(projects,spacing=28,theme={line:'Pr
     c.fillStyle='#ecdfc0';c.font='600 96px Sentient';c.fillText(project.name,hasLogo?164:48,180,hasLogo?748:864);
     c.fillStyle='#c8b791';c.font='500 30px Nippo';c.fillText(project.category.toUpperCase(),48,228,864);
     c.fillStyle='#071815';c.fillRect(48,266,864,320);
-    if(!image){c.fillStyle='#bdc9b6';c.font='500 37px Nippo';c.fillText(project.pending?'CONTENT TO BE ADDED':project.name,90,410,780);c.font='400 27px Nippo';c.fillText(project.pending?'This stop is reserved in the route.':(project.meta||theme.line),90,465,780);}
+    if(!image){
+      c.fillStyle='#bdc9b6';c.font='500 37px Nippo';c.fillText(project.pending?'UNDER CONSTRUCTION':project.name,90,410,780);
+      if(!project.pending){c.font='400 27px Nippo';c.fillText(project.meta||theme.line,90,465,780);}
+    }
     if(image){const scale=Math.min(864/image.width,320/image.height);const w=image.width*scale,h=image.height*scale;c.drawImage(image,48+(864-w)/2,266+(320-h)/2,w,h);}
     c.fillStyle='#f0efdb';c.font='500 42px Nippo';lines(c,project.summary,48,634,864,49,5);
     c.fillStyle='#b7c3b0';c.font='500 27px Nippo';c.fillText(project.stack.slice(0,4).join('  /  '),48,869,864);

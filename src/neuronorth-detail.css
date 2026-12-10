@@ -1,27 +1,27 @@
-.neuronorth-modal .project-modal-content{max-width:1280px;padding:38px 4.5%}
-.neuronorth-modal p{font-family:'Bespoke Slab',serif;color:#b8bdaf}
-.neuronorth-modal .neuro-kicker{font:500 10px/1.7 Nippo,sans-serif;text-transform:uppercase;letter-spacing:1.1px;color:#b7a685;margin:0 0 10px}
-.neuronorth-modal .neuro-hero h1{font:500 clamp(36px,5vw,60px)/1.12 Nippo,sans-serif;color:#e6d4b4;letter-spacing:-.03em;margin:10px 0 16px}
-.neuronorth-modal .neuro-lead{font:500 clamp(21px,2.6vw,29px)/1.4 Nippo,sans-serif;color:#dbc69e;margin:0 0 16px}
-.neuronorth-modal .neuro-overview{max-width:890px;font-size:17px;line-height:1.8;margin:0 0 22px}
+.neuronorth-page .station-content{max-width:1280px;padding:38px 4.5%}
+.neuronorth-page p{font-family:'Bespoke Slab',serif;color:#b8bdaf}
+.neuronorth-page .neuro-kicker{font:500 10px/1.7 Nippo,sans-serif;text-transform:uppercase;letter-spacing:1.1px;color:#b7a685;margin:0 0 10px}
+.neuronorth-page .neuro-hero h1{font:500 clamp(36px,5vw,60px)/1.12 Nippo,sans-serif;color:#e6d4b4;letter-spacing:-.03em;margin:10px 0 16px}
+.neuronorth-page .neuro-lead{font:500 clamp(21px,2.6vw,29px)/1.4 Nippo,sans-serif;color:#dbc69e;margin:0 0 16px}
+.neuronorth-page .neuro-overview{max-width:890px;font-size:17px;line-height:1.8;margin:0 0 22px}
 .neuro-media{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:24px;margin:30px 0 36px;align-items:start}
 .neuro-media figure{margin:0;min-width:0}
 .neuro-photo{display:flex;align-items:center;justify-content:center;aspect-ratio:1.615;background:#050708;border:1px solid #9c8d5740;border-radius:5px;overflow:hidden}
-.neuronorth-modal .neuro-photo img{display:block;width:100%;height:100%;object-fit:contain;margin:0;border:0}
-.neuronorth-modal h2{font:500 28px/1.35 Nippo,sans-serif;letter-spacing:-.02em;color:#e6d4b4;margin:0 0 20px}
-.neuronorth-modal .neuro-media h2{font-size:18px;margin:14px 0 7px}
-.neuronorth-modal .neuro-media p{font-size:14px;line-height:1.75;margin:0}
+.neuronorth-page .neuro-photo img{display:block;width:100%;height:100%;object-fit:contain;margin:0;border:0}
+.neuronorth-page h2{font:500 28px/1.35 Nippo,sans-serif;letter-spacing:-.02em;color:#e6d4b4;margin:0 0 20px}
+.neuronorth-page .neuro-media h2{font-size:18px;margin:14px 0 7px}
+.neuronorth-page .neuro-media p{font-size:14px;line-height:1.75;margin:0}
 .neuro-build{padding-top:26px;border-top:1px solid #9c8d5740}
 .neuro-video{max-width:900px;margin:30px 0 36px}
-.neuronorth-modal .neuro-video h2{font-size:25px;margin-bottom:16px}
+.neuronorth-page .neuro-video h2{font-size:25px;margin-bottom:16px}
 .neuro-video iframe{display:block;width:100%;aspect-ratio:16/9;height:auto;border:1px solid #9c8d5740;border-radius:5px;background:#050708}
 .neuro-video>a{display:inline-block;margin-top:12px;font:12px/1.7 Nippo,sans-serif;color:#dbc69e;text-underline-offset:4px}
 .neuro-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .neuro-step{background:#172320;border:1px solid #9c8d5733;border-radius:5px;padding:22px}
 .neuro-number{font:12px Nippo,sans-serif;color:#b7a685}
-.neuronorth-modal .neuro-step h3{font:500 22px/1.35 Nippo,sans-serif;color:#e6d4b4;text-transform:none;margin:16px 0 12px}
-.neuronorth-modal .neuro-step p{font-size:15px;line-height:1.8;margin:0}
-.neuronorth-modal .neuro-step .neuro-tools{font:11px/1.8 Nippo,sans-serif;color:#b7a685;margin-top:18px}
+.neuronorth-page .neuro-step h3{font:500 22px/1.35 Nippo,sans-serif;color:#e6d4b4;text-transform:none;margin:16px 0 12px}
+.neuronorth-page .neuro-step p{font-size:15px;line-height:1.8;margin:0}
+.neuronorth-page .neuro-step .neuro-tools{font:11px/1.8 Nippo,sans-serif;color:#b7a685;margin-top:18px}
 .neuro-notes{display:grid;grid-template-columns:1fr 1fr;gap:35px;margin:30px 0;padding-top:26px;border-top:1px solid #9c8d5740}
 .neuro-engineering{margin:32px 0;padding-top:28px;border-top:1px solid #9c8d5740}
 .neuro-engineering-columns{display:grid;grid-template-columns:1fr;gap:26px}
@@ -30,17 +30,17 @@
 .neuro-detail-photo{margin:0;min-width:0}
 .neuro-detail-photo figcaption{margin-top:13px}
 .neuro-detail-photo figcaption strong{font:500 17px/1.5 Nippo,sans-serif;color:#dbc69e}
-.neuronorth-modal .neuro-detail-photo figcaption p{font-size:14px;line-height:1.75;margin:5px 0 0}
+.neuronorth-page .neuro-detail-photo figcaption p{font-size:14px;line-height:1.75;margin:5px 0 0}
 .neuro-technical-reverse .neuro-detail-photo{grid-column:1;grid-row:1}
 .neuro-technical-reverse .neuro-technical-copy{grid-column:2;grid-row:1}
-.neuronorth-modal .neuro-technical h3{font:500 24px/1.35 Nippo,sans-serif;color:#e6d4b4;text-transform:none;margin:0 0 22px}
+.neuronorth-page .neuro-technical h3{font:500 24px/1.35 Nippo,sans-serif;color:#e6d4b4;text-transform:none;margin:0 0 22px}
 .neuro-technical ul{list-style:none;padding:0;margin:0;display:grid;gap:21px}
-.neuronorth-modal .neuro-technical h4{font:500 16px/1.5 Nippo,sans-serif;color:#dbc69e;margin:0 0 6px}
-.neuronorth-modal .neuro-technical p{font-size:15px;line-height:1.8;margin:0}
+.neuronorth-page .neuro-technical h4{font:500 16px/1.5 Nippo,sans-serif;color:#dbc69e;margin:0 0 6px}
+.neuronorth-page .neuro-technical p{font-size:15px;line-height:1.8;margin:0}
 .neuro-example{margin-top:23px;padding:17px;background:#0d1718;border-left:2px solid #b7a685}
 .neuro-example code{display:block;font:16px/1.7 Nippo,sans-serif;color:#e6d4b4;margin:6px 0}
-.neuronorth-modal .neuro-example p:not(.neuro-kicker){font-size:14px}
-@media(max-width:760px){.neuro-engineering-columns{gap:20px}.neuro-technical{padding:21px;grid-template-columns:1fr;gap:23px}.neuro-technical .neuro-detail-photo{grid-column:1;grid-row:1}.neuro-technical .neuro-technical-copy{grid-column:1;grid-row:2}.neuronorth-modal .neuro-technical h3{font-size:22px}.neuronorth-modal .neuro-engineering>h2{font-size:25px}}
-.neuronorth-modal .neuro-notes h2{font-size:23px;margin-bottom:12px}
-.neuronorth-modal .neuro-notes p:not(.neuro-kicker){font-size:16px;line-height:1.8;margin:0}
-@media(max-width:760px){.neuronorth-modal .project-modal-content{padding:28px 22px}.neuro-media,.neuro-steps,.neuro-notes{grid-template-columns:1fr}.neuro-media{gap:24px}.neuro-media figure:last-child .neuro-photo{max-width:400px}.neuronorth-modal .neuro-overview{font-size:16px}.neuro-notes{gap:25px}.neuronorth-modal .neuro-step h3{font-size:21px}}
+.neuronorth-page .neuro-example p:not(.neuro-kicker){font-size:14px}
+@media(max-width:760px){.neuro-engineering-columns{gap:20px}.neuro-technical{padding:21px;grid-template-columns:1fr;gap:23px}.neuro-technical .neuro-detail-photo{grid-column:1;grid-row:1}.neuro-technical .neuro-technical-copy{grid-column:1;grid-row:2}.neuronorth-page .neuro-technical h3{font-size:22px}.neuronorth-page .neuro-engineering>h2{font-size:25px}}
+.neuronorth-page .neuro-notes h2{font-size:23px;margin-bottom:12px}
+.neuronorth-page .neuro-notes p:not(.neuro-kicker){font-size:16px;line-height:1.8;margin:0}
+@media(max-width:760px){.neuronorth-page .station-content{padding:28px 22px}.neuro-media,.neuro-steps,.neuro-notes{grid-template-columns:1fr}.neuro-media{gap:24px}.neuro-media figure:last-child .neuro-photo{max-width:400px}.neuronorth-page .neuro-overview{font-size:16px}.neuro-notes{gap:25px}.neuronorth-page .neuro-step h3{font-size:21px}}

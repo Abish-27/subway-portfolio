@@ -2,6 +2,7 @@ import * as T from 'three';
 import {cities} from './cities.js';
 import {buildDeskObjects} from './build-desk-objects.js';
 import {lightFlicker} from './light-flicker.js';
+import {mapHeight,mapHub,mapRoutes,mapWidth} from '../transit-map-layout.js';
 
 export function buildTicketHall(templates,furniture,gateClips=[],consoleTemplate=null,options={}){
   const root=new T.Group();root.name='abish-central-ticket-hall';
@@ -68,10 +69,11 @@ export function buildTicketHall(templates,furniture,gateClips=[],consoleTemplate
   for(const y of [5.48,8.12])box(root,0,y,-3.8,13.3,.045,.08,'#a6864d',{metalness:.6});
   const neonMap=texture((c,w,h)=>{
     c.clearRect(0,0,w,h);c.textAlign='center';c.textBaseline='middle';
+    const title = 'ABISH KULKARNI';
     c.font='600 164px Nippo';
-    for(const blur of [60,28,12]){c.shadowColor='#ffb751';c.shadowBlur=blur;c.fillStyle='#ffca7c';c.fillText('ABISH CENTRAL',w/2,165,w-130);}
-    c.shadowBlur=0;c.fillStyle='#fff0ce';c.fillText('ABISH CENTRAL',w/2,165,w-130);
-    c.font='500 40px Nippo';c.fillStyle='#e1d0a7';c.fillText('FOUR LINES  /  EVERY STORY CONNECTS',w/2,325,w-180);
+    for(const blur of [60,28,12]){c.shadowColor='#ffb751';c.shadowBlur=blur;c.fillStyle='#ffca7c';c.fillText(title,w/2,155,w-130);}
+    c.shadowBlur=0;c.fillStyle='#fff0ce';c.fillText(title,w/2,155,w-130);
+    c.font='500 72px Nippo';c.fillStyle='#e1d0a7';c.fillText('STATION',w/2,308,w-180);
   },2048,420);
   const neon=new T.Mesh(geo('plane',()=>new T.PlaneGeometry(1,1)),own(new T.MeshBasicMaterial({map:neonMap,transparent:true,toneMapped:false,depthWrite:false})));
   neon.name='abish-central-neon';neon.position.set(0,6.8,-3.79);neon.scale.set(13,2.6,1);root.add(neon);
@@ -113,12 +115,77 @@ export function buildTicketHall(templates,furniture,gateClips=[],consoleTemplate
   glass.forceSinglePass=true;
   const window=new T.Mesh(geo('plane',()=>new T.PlaneGeometry(1,1)),glass);window.position.set(-13.05,3.45,-6);window.rotation.y=Math.PI/2;window.scale.set(4.2,2.4,1);root.add(window);
   sign(-13,4.4,-6,3.3,.55,label('STATION OFFICE','INFORMATION  /  LOST & FOUND'),Math.PI/2);
-  // Map and timetable are graphic elements, not additional heavy model packs.
-  const map=texture((c,w,h)=>{
-    c.fillStyle='#d3cdb4';c.fillRect(0,0,w,h);c.fillStyle='#273d36';c.font='600 51px Nippo';c.fillText('THE NETWORK',48,80);
-    order.forEach((id,index)=>{const city=cities[id],y=155+index*85;c.strokeStyle=city.color;c.lineWidth=11;c.beginPath();c.moveTo(65,y);c.lineTo(930,y);c.stroke();for(let x=90;x<940;x+=200){c.fillStyle='#24382f';c.beginPath();c.arc(x,y,13,0,Math.PI*2);c.fill();}c.fillStyle='#26372c';c.font='500 29px Nippo';c.fillText(`${city.line.toUpperCase()}  /  ${city.city}`,65,y+37);});
-  },1024,540,true);
-  sign(15.8,3.6,-4,6.3,3.3,map,-Math.PI/2);
+  // Print the same network as the interactive map, with heavier lines for the wall.
+  const map = texture((c, w, h) => {
+    const paper = '#152126';
+    c.scale(w / mapWidth, h / mapHeight);
+    c.fillStyle = paper;
+    c.fillRect(0, 0, mapWidth, mapHeight);
+    c.strokeStyle = '#c8ae79';
+    c.lineWidth = 16;
+    c.strokeRect(8, 8, mapWidth - 16, mapHeight - 16);
+    c.strokeStyle = '#b7a68518';
+    c.lineWidth = 2;
+    c.beginPath();
+    for (let x = 40; x < mapWidth; x += 40) { c.moveTo(x, 16); c.lineTo(x, mapHeight - 16); }
+    for (let y = 40; y < mapHeight; y += 40) { c.moveTo(16, y); c.lineTo(mapWidth - 16, y); }
+    c.stroke();
+
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+    for (const [id, layout] of Object.entries(mapRoutes)) {
+      const track = new Path2D(layout.path);
+      c.strokeStyle = cities[id].color;
+      c.lineWidth = 15;
+      c.stroke(track);
+      if (layout.doubleRail) {
+        c.strokeStyle = paper;
+        c.lineWidth = 5;
+        c.stroke(track);
+      }
+    }
+
+    for (const [id, layout] of Object.entries(mapRoutes)) {
+      const city = cities[id];
+      const [titleX, titleY] = layout.heading;
+      c.textAlign = layout.headingAlign || 'left';
+      c.fillStyle = city.color;
+      c.font = '600 30px Nippo';
+      c.fillText(`${city.code} / ${city.line.toUpperCase()}`, titleX, titleY);
+      c.fillStyle = '#ddd2b6';
+      c.font = '500 18px Nippo';
+      c.fillText(layout.cityLabel || city.city.toUpperCase(), titleX, titleY + 24);
+      layout.points.forEach(([x, y], index) => {
+        c.beginPath();
+        c.arc(x, y, 11, 0, Math.PI * 2);
+        c.fillStyle = paper;
+        c.fill();
+        c.strokeStyle = city.color;
+        c.lineWidth = 5;
+        c.stroke();
+        const [dx, dy] = layout.labels[index];
+        c.textAlign = dx < 0 ? 'right' : dx > 0 ? 'left' : 'center';
+        c.fillStyle = '#d7ddce';
+        c.fillText(city.stops[index], x + dx, y + dy);
+      });
+    }
+
+    c.beginPath();
+    c.arc(mapHub.x, mapHub.y, 25, 0, Math.PI * 2);
+    c.fillStyle = '#ead6a5';
+    c.fill();
+    c.strokeStyle = paper;
+    c.lineWidth = 5;
+    c.stroke();
+    c.textAlign = 'left';
+    c.font = '600 25px Nippo';
+    c.fillText(mapHub.label, mapHub.x + 36, mapHub.y - 18);
+    c.textAlign = 'right';
+    c.font = '600 50px Nippo';
+    c.fillText('SUBWAY MAP', mapWidth - 56, 84);
+  }, 1152, 800);
+  const wallMap = sign(15.8, 3.7, -2.4, 6.3, 6.3 * mapHeight / mapWidth, map, -Math.PI / 2);
+  wallMap.name = 'ticket-hall-subway-map';
   const departures=texture((c,w,h)=>{
     c.fillStyle='#0a1315';c.fillRect(0,0,w,h);c.fillStyle='#e0d5b7';c.font='500 30px Nippo';c.fillText('DEPARTURES  /  ABISH CENTRAL',40,50);
     order.forEach((id,index)=>{const city=cities[id];c.fillStyle=city.color;c.font='600 31px Nippo';c.fillText(city.line.toUpperCase(),40,120+index*80);c.fillStyle='#cbbb96';c.font='500 28px Nippo';c.fillText(`PLATFORM ${index+1}   BOARDING`,620,120+index*80);});

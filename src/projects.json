@@ -402,19 +402,19 @@
   },
   {
     "kind": "project",
-    "title": "Watchtower",
-    "tagline": "Real-time monitoring, intelligent alerts, chaos testing, and self-healing incident response.",
-    "meta": "MLH Production Engineering Hackathon · Apr 2026 · Incident Response Quest",
+    "title": "PE Watchtower",
+    "tagline": "Incident response for a URL shortener.",
+    "meta": "MLH Production Engineering Hackathon · Incident Response Quest · April 2026",
     "stack": [
-      "Flask",
-      "Peewee ORM",
-      "PostgreSQL",
-      "Discord Webhooks",
-      "psutil",
       "Python",
-      "Docker"
+      "Flask",
+      "PostgreSQL",
+      "Docker",
+      "Peewee ORM",
+      "psutil",
+      "Discord webhooks"
     ],
-    "body": "I built an incident-response platform around a Flask URL shortener, with monitoring, alerts, chaos experiments and bounded automatic recovery. The monitor runs as an independent process, keeping the public status page, dashboard and runbook available even when the application crashes.",
+    "body": "We built a reliability sandbox that detects outages, alerts responders and attempts to restart the service. A local test environment lets us rehearse an incident and watch the system respond.",
     "links": [
       {
         "label": "GitHub",
@@ -427,145 +427,44 @@
     ],
     "featureSections": [
       {
-        "title": "Monitoring & Alerting",
+        "title": "Monitoring and alerts",
+        "imageSrc": "/projects/watchtower/watchtower3.png",
         "items": [
-          {
-            "label": "Health checks",
-            "detail": "Polls /health every 15s and detects service downtime and recovery."
-          },
-          {
-            "label": "Error rate monitoring",
-            "detail": "Watches for 5xx spikes above 50% in a 2-minute window."
-          },
-          {
-            "label": "SLO burn rate alerting",
-            "detail": "Calculates error budget burn using Google SRE's 14.4x threshold."
-          },
-          {
-            "label": "Discord alerts",
-            "detail": "Sends rich embeds with role pings for downtime, recovery, high error rate, and burn-rate incidents."
-          },
           {
             "label": "Request tracing",
-            "detail": "Adds a unique X-Request-ID header to every request for correlation."
+            "detail": "Structured JSON logs capture request latency and an X-Request-ID so responders can match a request to its log entry."
+          },
+          {
+            "label": "Error budget burn",
+            "detail": "The monitor watches for spikes in 5xx errors and uses Google SRE’s 14.4× fast-burn threshold. At that rate, an hour would consume 2% of the 30-day error budget."
+          },
+          {
+            "label": "Discord notifications",
+            "detail": "Webhooks report downtime, recovery, high error rates and critical burn rates."
           }
         ]
       },
       {
-        "title": "Chaos Engineering",
+        "title": "Automatic recovery",
+        "imageSrc": "/projects/watchtower/watchtower4.png",
         "items": [
           {
-            "label": "Latency Injection",
-            "detail": "Adds configurable delay to user-facing requests."
+            "label": "Bounded restarts",
+            "detail": "After consecutive failed health checks, the monitor attempts to restart Flask. It makes up to five attempts, with at least 30 seconds between restarts."
           },
           {
-            "label": "Error Storm",
-            "detail": "Randomly returns 500 errors at a configurable rate."
-          },
-          {
-            "label": "Database Kill",
-            "detail": "Severs the PostgreSQL connection and prevents reconnection."
-          },
-          {
-            "label": "CPU Stress",
-            "detail": "Burns CPU cycles for a configurable duration."
-          },
-          {
-            "label": "Process Kill",
-            "detail": "Sends SIGTERM to the Flask process to trigger self-healing."
-          },
-          {
-            "label": "Traffic Generator",
-            "detail": "Creates synthetic traffic so chaos effects are visible in metrics."
+            "label": "Incident visibility",
+            "detail": "The dashboard records remediation actions. The public status page shows component uptime and incident history, and the runbook guides responders through common failures."
           }
         ]
       },
       {
-        "title": "Self-Healing",
+        "title": "Failure testing",
+        "imageSrc": "/projects/watchtower/watchtower2.png",
         "items": [
           {
-            "label": "Auto restart",
-            "detail": "Detects consecutive health-check failures and restarts the Flask process."
-          },
-          {
-            "label": "Guardrails",
-            "detail": "Respects a 30s cooldown and a 5-attempt retry limit."
-          },
-          {
-            "label": "Remediation alerts",
-            "detail": "Sends Discord updates for each recovery attempt and final exhaustion state."
-          },
-          {
-            "label": "Action log",
-            "detail": "Records remediation events to a ring buffer visible on the dashboard."
-          }
-        ]
-      },
-      {
-        "title": "Dashboard",
-        "items": [
-          {
-            "label": "Overview",
-            "detail": "Live status, CPU/RAM/response-time/error-rate rings, SLO widget, incident history, recent failures, and error classification."
-          },
-          {
-            "label": "Data",
-            "detail": "Top endpoints, active URLs, live JSON log feed, and events table."
-          },
-          {
-            "label": "Chaos",
-            "detail": "Experiment controls, real-time chaos status, traffic generator, and remediation log."
-          },
-          {
-            "label": "Polling",
-            "detail": "Password-protected panels update every 2s for near real-time operations."
-          }
-        ]
-      },
-      {
-        "title": "Public Status Page",
-        "items": [
-          {
-            "label": "30-day history",
-            "detail": "GitHub-style uptime bars for API Server, Database, and URL Shortener."
-          },
-          {
-            "label": "Live status",
-            "detail": "Shows operational state, uptime percentage, and incident timeline with detection/resolution duration."
-          },
-          {
-            "label": "Out-of-band uptime",
-            "detail": "Runs at / on port 5002 so it stays online even when the main app is down."
-          }
-        ]
-      },
-      {
-        "title": "Incident Runbook",
-        "items": [
-          {
-            "label": "Interactive guide",
-            "detail": "Step-by-step response procedures at /dashboard/runbook."
-          },
-          {
-            "label": "Coverage",
-            "detail": "Includes Service Down, High Error Rate, Database Unreachable, and Port Conflict procedures."
-          },
-          {
-            "label": "Operator aids",
-            "detail": "Adds log-reading guidance and a severity classification table."
-          }
-        ]
-      },
-      {
-        "title": "Architecture & Diagnostics",
-        "items": [
-          {
-            "label": "Independent monitor",
-            "detail": "Separate application and monitoring processes keep incident visibility available during an application failure."
-          },
-          {
-            "label": "Structured request logs",
-            "detail": "JSON logs capture per-request latency and X-Request-ID tracing; a bounded in-memory ring buffer feeds the metrics and logs views."
+            "label": "Controlled experiments",
+            "detail": "The local demo can simulate slow responses, server errors, database outages, elevated CPU load and application crashes. Synthetic traffic makes the effects visible in the metrics so we can check whether alerts fire and recovery works."
           }
         ]
       }
@@ -573,27 +472,64 @@
     "id": "watchtower",
     "name": "Watchtower",
     "category": "Observability",
-    "summary": "Production-grade observability and incident response platform built on top of a URL shortener service.",
+    "summary": "Incident-response sandbox for a Flask URL shortener, with live monitoring, Discord alerts and automatic recovery.",
     "previewImage": "/projects/watchtower/billboard-preview.webp",
     "images": [
       {
         "src": "/projects/watchtower/watchtower1.png",
-        "caption": "Watchtower"
+        "width": 3456,
+        "height": 1980,
+        "caption": "Internal dashboard",
+        "alt": "The Watchtower dashboard showing service status, resource usage, the SLO budget and incident history"
       },
       {
         "src": "/projects/watchtower/watchtower2.png",
-        "caption": "Watchtower"
+        "width": 2268,
+        "height": 1690,
+        "caption": "Controlled failure experiments",
+        "alt": "Watchtower’s local failure testing dashboard with a synthetic traffic panel and experiment status"
       },
       {
         "src": "/projects/watchtower/watchtower3.png",
-        "caption": "Watchtower"
+        "width": 2522,
+        "height": 1810,
+        "caption": "Historical metrics",
+        "alt": "Watchtower charts for CPU, memory, error rate, response time and request volume"
       },
       {
         "src": "/projects/watchtower/watchtower4.png",
-        "caption": "Watchtower"
+        "width": 1552,
+        "height": 1758,
+        "caption": "Public status page",
+        "alt": "The Watchtower public status page showing component uptime and a list of past incidents"
       }
     ],
-    "pending": false
+    "pending": false,
+    "collaborator": "Kiko Chen",
+    "metrics": [
+      {
+        "value": "15 s",
+        "label": "Between health checks"
+      },
+      {
+        "value": "14.4×",
+        "label": "Fast-burn alert threshold"
+      },
+      {
+        "value": "5",
+        "label": "Maximum restart attempts"
+      }
+    ],
+    "architecture": [
+      {
+        "title": "Flask application",
+        "detail": "The URL shortener uses Peewee with PostgreSQL. It exposes database-aware health checks, request metrics and logs, service-level objectives (SLOs), incident records, uptime history and error classifications."
+      },
+      {
+        "title": "Independent monitor",
+        "detail": "A second process checks the app, sends alerts and manages restarts. It also serves the password-protected dashboard, public status page and incident runbook independently of Flask."
+      }
+    ]
   },
   {
     "id": "glacier",

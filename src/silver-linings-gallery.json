@@ -1,0 +1,290 @@
+{
+  "photographers": {
+    "mac": {
+      "name": "Mac",
+      "instagram": "mac.thitiwut"
+    },
+    "fabian": {
+      "name": "Fabian",
+      "instagram": "_n.avy_"
+    },
+    "kiarash": {
+      "name": "Kiarash",
+      "instagram": "kiarashst"
+    }
+  },
+  "shows": [
+    {
+      "id": "the-gate",
+      "name": "The Gate",
+      "date": "2026-12-04",
+      "location": "Hamilton, ON",
+      "previewCount": 7,
+      "selectedFiles": [
+        "collage",
+        "crowd"
+      ],
+      "assetFolder": "the-gate",
+      "photos": [
+        {
+          "file": "collage",
+          "width": 498,
+          "height": 640,
+          "alt": "Green collage with monochrome concert photos of Silver Linings"
+        },
+        {
+          "file": "guitarist",
+          "width": 511,
+          "height": 640,
+          "alt": "Guitarist studying the fretboard inside a border of cream stars"
+        },
+        {
+          "file": "singer",
+          "width": 511,
+          "height": 640,
+          "alt": "Singer in plaid performing with a handheld mic"
+        },
+        {
+          "file": "bassist",
+          "width": 511,
+          "height": 640,
+          "alt": "Bassist tilting the instrument neck toward the ceiling"
+        },
+        {
+          "file": "crowd",
+          "width": 511,
+          "height": 640,
+          "alt": "Monochrome audience panorama on a green background"
+        },
+        {
+          "file": "drummer",
+          "width": 511,
+          "height": 640,
+          "alt": "Black-and-white portrait of the drummer behind the cymbals"
+        },
+        {
+          "file": "guitar-closeup",
+          "width": 511,
+          "height": 640,
+          "alt": "Hands on the strings of a guitar covered in stickers"
+        }
+      ]
+    },
+    {
+      "id": "hard-luck",
+      "name": "Hard Luck Bar",
+      "date": "2026-11-23",
+      "location": "Toronto, ON",
+      "previewCount": 4,
+      "selectedFiles": [
+        "fmr-3712-bw",
+        "dscf666536",
+        "dscf667438",
+        "fmr-3693"
+      ],
+      "credit": "mac",
+      "assetFolder": "hard-luck",
+      "photos": [
+        {
+          "file": "fmr-3712-bw",
+          "width": 640,
+          "height": 427,
+          "alt": "Wide monochrome view of the full band at Hard Luck Bar",
+          "credit": "fabian"
+        },
+        {
+          "file": "dscf666536",
+          "width": 427,
+          "height": 640,
+          "alt": "Guitarist leaning toward the instrument in black and white"
+        },
+        {
+          "file": "dscf667438",
+          "width": 640,
+          "height": 427,
+          "alt": "Motion-blurred black-and-white image of the band playing"
+        },
+        {
+          "file": "dscf665434",
+          "width": 427,
+          "height": 640,
+          "alt": "Drummer onstage beneath a Vic Records banner"
+        },
+        {
+          "file": "fmr-3646",
+          "width": 427,
+          "height": 640,
+          "alt": "Vocalist beside the mic with both hands behind her head",
+          "credit": "fabian"
+        },
+        {
+          "file": "fmr-3726",
+          "width": 427,
+          "height": 640,
+          "alt": "Singer performing next to a guitarist",
+          "credit": "fabian"
+        },
+        {
+          "file": "fmr-3752",
+          "width": 427,
+          "height": 640,
+          "alt": "Singer at centre stage with the Vic Records banner behind her",
+          "credit": "fabian"
+        },
+        {
+          "file": "fmr-3720",
+          "width": 427,
+          "height": 640,
+          "alt": "Tight portrait of the singer gripping the mic with both hands",
+          "credit": "fabian"
+        },
+        {
+          "file": "dscf666435",
+          "width": 640,
+          "height": 427,
+          "alt": "Monochrome stage photo with the bassist in front"
+        },
+        {
+          "file": "dscf667337",
+          "width": 640,
+          "height": 427,
+          "alt": "Vocalist and bass player blurred in motion"
+        },
+        {
+          "file": "dscf6659",
+          "width": 427,
+          "height": 640,
+          "alt": "Seated bassist waving from next to the drums"
+        },
+        {
+          "file": "dscf665333",
+          "width": 427,
+          "height": 640,
+          "alt": "Singer with a handheld mic standing near the bassist"
+        },
+        {
+          "file": "fmr-3761",
+          "width": 427,
+          "height": 640,
+          "alt": "Close view of two guitarists watching their fretboards",
+          "credit": "fabian"
+        },
+        {
+          "file": "fmr-3748",
+          "width": 427,
+          "height": 640,
+          "alt": "Drummer at the kit under the Vic Records banner",
+          "credit": "fabian"
+        },
+        {
+          "file": "fmr-3661",
+          "width": 427,
+          "height": 640,
+          "alt": "Bass player watching his instrument beside a mic stand",
+          "credit": "fabian"
+        },
+        {
+          "file": "fmr-3693",
+          "width": 640,
+          "height": 427,
+          "alt": "Silver Linings playing under purple lights at Hard Luck Bar, with the audience silhouetted in front",
+          "local": true,
+          "credit": null
+        }
+      ]
+    },
+    {
+      "id": "bovine-sex-club",
+      "name": "Bovine Sex Club",
+      "date": "2026-11-21",
+      "location": "Toronto, ON",
+      "previewCount": 4,
+      "selectedFiles": [
+        "dsc07643",
+        "bovine-160",
+        "bovine-203",
+        "dsc07823"
+      ],
+      "credit": "kiarash",
+      "assetFolder": "bovine",
+      "photos": [
+        {
+          "file": "bovine-264-crop",
+          "width": 640,
+          "height": 621,
+          "alt": "Singer crouched next to the bassist under a disco ball"
+        },
+        {
+          "file": "bovine-160",
+          "width": 427,
+          "height": 640,
+          "alt": "Guitarist blurred in blue light with the drums in the background"
+        },
+        {
+          "file": "bovine-185",
+          "width": 427,
+          "height": 640,
+          "alt": "Vocalist in pink light under the disco ball"
+        },
+        {
+          "file": "bovine-148",
+          "width": 427,
+          "height": 640,
+          "alt": "Bassist looking across a stage framed by bare branches"
+        },
+        {
+          "file": "bovine-243",
+          "width": 427,
+          "height": 640,
+          "alt": "Guitarist leaning into a performance in green light"
+        },
+        {
+          "file": "bovine-203",
+          "width": 427,
+          "height": 640,
+          "alt": "Drummer and red kit lit against a dark stage"
+        },
+        {
+          "file": "bovine-172",
+          "width": 427,
+          "height": 640,
+          "alt": "Red-lit vocalist performing beneath the disco ball"
+        },
+        {
+          "file": "bovine-247",
+          "width": 427,
+          "height": 640,
+          "alt": "Vocalist looking toward the bass player under violet stage lights"
+        },
+        {
+          "file": "bovine-215",
+          "width": 640,
+          "height": 427,
+          "alt": "Close view of the vocalist and bassist under red lighting"
+        },
+        {
+          "file": "bovine-216",
+          "width": 640,
+          "height": 427,
+          "alt": "Blue-lit vocalist near the bass player in shadow"
+        },
+        {
+          "file": "dsc07643",
+          "width": 427,
+          "height": 640,
+          "alt": "The Silver Linings drummer behind a red kit under the disco ball at Bovine Sex Club",
+          "local": true,
+          "credit": null
+        },
+        {
+          "file": "dsc07823",
+          "width": 640,
+          "height": 427,
+          "alt": "Wide view of Silver Linings onstage beneath a disco ball in red and purple light",
+          "local": true,
+          "credit": null
+        }
+      ]
+    }
+  ]
+}

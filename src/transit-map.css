@@ -19,6 +19,7 @@ dialog.transit-map{position:fixed;inset:0;margin:auto;padding:0;width:min(1480px
 .map-footer{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:17px 32px;background:#14201f}.transit-map .map-status{font:11px/1.6 Nippo,sans-serif;color:#b7a685;margin:0}.map-footer a{font:10px Nippo,sans-serif;color:#9ca48f;text-underline-offset:4px}
 @media(max-width:760px){dialog.transit-map{width:96vw;height:94dvh;max-height:94dvh}.transit-map-head{padding:22px 18px;gap:15px}.transit-map .map-eyebrow{font-size:8px;letter-spacing:1px}.map-close{padding:10px;font-size:8px}.transit-map .map-instruction{font-size:13px}.map-legend{padding:16px 18px;display:grid;grid-template-columns:1fr 1fr;gap:16px 10px}.map-legend-line{font-size:10px;flex-wrap:wrap;gap:6px}.map-legend-line small{width:100%;padding-left:31px;margin-top:-3px;font-size:9px}.map-controls{padding:12px 18px}.map-controls p{max-width:195px}.map-footer{padding:16px 18px;align-items:flex-start}.map-footer a{white-space:nowrap}.index-toggle{gap:7px}.index-toggle span{margin:0}.index-toggle svg{width:25px}}
 dialog.transit-map[open]{display:flex;flex-direction:column}
+dialog.transit-map,.transit-map-head,.map-legend,.map-footer{background-image:var(--paper-grain)}
 .transit-map-head,.map-legend,.map-controls,.map-footer{flex-shrink:0}
 .map-viewport{flex:1;min-height:200px}
 .map-canvas{margin-inline:auto}
@@ -27,6 +28,4 @@ dialog.transit-map[open]{display:flex;flex-direction:column}
 .map-city-name{font-size:12px}
 .map-ink-tip{filter:drop-shadow(0 0 7px currentColor);pointer-events:none}
 .map-controls .map-skip{font-size:9px;padding-inline:9px;white-space:nowrap}
-body[data-view='hall'] #index-toggle{display:flex;pointer-events:auto}
-body[data-view='hall'] .hall-motion{top:92px}
-@media(max-width:760px){body[data-view='hall'] .hall-motion{top:77px}.map-controls:has(.map-skip:not([hidden])){flex-wrap:wrap}.map-controls .map-skip{font-size:8px}}
+@media(max-width:760px){.map-controls:has(.map-skip:not([hidden])){flex-wrap:wrap}.map-controls .map-skip{font-size:8px}}

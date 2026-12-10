@@ -1,13 +1,9 @@
-/* A shared train picker for the hall and every city line. */
+/* A shared train picker for every city line. */
 .train-launch{min-height:44px;padding:10px 14px;border:1px solid #b2a07880;border-radius:4px;background:#142623ed;color:#f0dfb7;font:500 14px/1.25 Nippo,sans-serif;cursor:pointer}
 .train-launch:hover{background:#2a4037;border-color:#d5b474}
 .train-launch:disabled{opacity:.55;cursor:wait}
-.train-hall-launch{position:fixed;z-index:39;right:3.2%;top:142px}
-body:not([data-view='hall']) .train-hall-launch{display:none}
-body.intro-revealing>.train-hall-launch{visibility:hidden;opacity:0;pointer-events:none}
-.station-scene-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;pointer-events:auto}
 .station-tour-controls .train-launch{font:500 14px/1.25 Nippo,sans-serif;border-radius:4px;min-height:44px;letter-spacing:0}
-.train-picker{width:min(740px,calc(100vw - 32px));max-height:calc(100dvh - 48px);margin:auto;padding:26px;border:1px solid #73847680;border-radius:12px;background:#0e1e24;color:#f1e6cf;box-shadow:0 28px 90px #0009;overflow-y:auto}
+.train-picker{width:min(740px,calc(100vw - 32px));max-height:calc(100dvh - 48px);margin:auto;padding:26px;border:1px solid #73847680;border-radius:12px;background:#0e1e24 var(--paper-grain);color:#f1e6cf;box-shadow:0 28px 90px #0009;overflow-y:auto}
 .train-picker::backdrop{background:#061015bd;backdrop-filter:blur(5px)}
 .train-picker-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
 .train-picker .train-picker-eyebrow{margin:0 0 7px;color:#c8a86c;font:500 12px/1.4 Nippo,sans-serif;letter-spacing:1px}
@@ -27,9 +23,7 @@ body.intro-revealing>.train-hall-launch{visibility:hidden;opacity:0;pointer-even
 .train-picker .train-picker-status{min-height:24px;margin:16px 0 0;color:#d5c59f;font-size:14px}
 body.train-picker-open{overflow:hidden}
 @media(max-width:760px){
- .train-hall-launch{right:4%;top:126px}
  .station-tour-controls>span{display:none}
- .station-scene-actions{width:100%;justify-content:space-between;gap:8px}
  .station-tour-controls .train-launch{font-size:14px;padding:10px 11px;min-height:44px}
  .train-picker{padding:18px;width:calc(100vw - 24px);max-height:calc(100dvh - 24px);border-radius:10px}
  .train-picker h2{font-size:27px}

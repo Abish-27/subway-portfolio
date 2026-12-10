@@ -3,21 +3,26 @@ import {Box3,PerspectiveCamera,Vector3,Raycaster,Mesh,BoxGeometry,MeshBasicMater
 import fs from 'node:fs';
 import {buildProjectBillboards} from '../src/stations/project-billboards.js';
 import {cities} from '../src/stations/cities.js';
+import {mapRoutes} from '../src/transit-map-layout.js';
 import {buildEnvironment,buildEnvironmentAsync} from '../src/stations/build-environment.js';
 import {buildTicketHall} from '../src/stations/build-ticket-hall.js';
 import {lightFlicker} from '../src/stations/light-flicker.js';
 import {renderingProfile,RouteCache,FrameQuality} from '../src/stations/performance.js';
 
 assert.equal(cities.toronto.line,'Projects & Builds');
-assert.deepEqual(cities.toronto.stops,['NeuroNorth','SHADE','Banger Generator','Watchtower','Glacier','Timetable Builder','Stock Trader','Ghostnote','SCRAT']);
+assert.deepEqual(cities.toronto.stops,['NeuroNorth','SHADE','Banger Generator','Watchtower','Timetable Builder']);
 assert.equal(cities.newyork.line,'Games');
-assert.equal(cities.newyork.stops[0],'Graviton');
+assert.equal(cities.newyork.stops[0],'Flock');
 
 // Geometry/resource checks need a canvas-shaped object, not a browser renderer.
 // Visual appearance and imported props are checked separately in the browser.
 const context=new Proxy({}, {get:(target,key)=>target[key]??(()=>{}),set:(target,key,value)=>(target[key]=value,true)});
 globalThis.document={createElement:()=>({width:0,height:0,getContext:()=>context})};
+globalThis.Path2D = class Path2D {};
 for(const theme of Object.values(cities)){
+  const layout=mapRoutes[theme.id];
+  assert.equal(layout.points.length,theme.stops.length);
+  assert.equal(layout.labels.length,theme.stops.length);
   const environment=buildEnvironment(theme,{},28);
   assert.equal(environment.stations.length,theme.stops.length);
   assert.ok(environment.stats.meshes<400,`${theme.city}: excessive route objects`);
@@ -75,6 +80,7 @@ for(let seed=0;seed<3;seed++){
 }
 
 const hall=buildTicketHall({},{});
+assert.ok(hall.root.getObjectByName('ticket-hall-subway-map'));
 assert.equal(hall.stats.gates,4);
 assert.ok(hall.stats.meshes<200,'Ticket hall and counter objects draw budget');
 assert.ok(hall.stats.lights<=12,'Ticket hall light budget');
@@ -122,34 +128,40 @@ obstruction.geometry.dispose();obstruction.material.dispose();exhibits.dispose()
 console.log('Physical project board: depth-tested surface, selectable face, foreground obstruction respected');
 
 const content=JSON.parse(fs.readFileSync('src/projects.json','utf8'));
-assert.deepEqual(content.map(project=>project.name),cities.toronto.stops);
+const visibleProjects=content.filter(project=>cities.toronto.stops.includes(project.name));
+assert.deepEqual(visibleProjects.map(project=>project.name),cities.toronto.stops);
+assert.deepEqual(content.filter(project=>!visibleProjects.includes(project)).map(project=>project.id),['glacier','stock-trader','ghostnote','scrat']);
 assert.deepEqual(content.filter(project=>project.pending).map(project=>project.id),['glacier']);
 for(const project of content){
   if(!project.pending){assert.ok(project.body?.length>20);assert.ok(project.images.length>0);}
   for(const image of project.images)assert.ok(fs.existsSync(`public${image.src}`),`${project.name}: missing image ${image.src}`);
 }
-const fullRoute=await buildProjectBillboards(content);
-assert.equal(fullRoute.entries.length,9);fullRoute.dispose();
-console.log('Projects route: nine ordered stops, eight populated, Glacier explicitly pending; images and billboard generation verified');
+const fullRoute=await buildProjectBillboards(visibleProjects);
+assert.equal(fullRoute.entries.length,5);fullRoute.dispose();
+console.log('Projects route: five visible stops, four retained hidden records; images and billboard generation verified');
 
 const routes=JSON.parse(fs.readFileSync('src/route-content.json','utf8'));
-assert.deepEqual(routes.newyork.map(stop=>stop.name),['Graviton','Flock','Lunch Brake','Hunter’s Hollow','Trial in Error','Midnight Assassin','Missiles']);
-assert.deepEqual(routes.mumbai.map(stop=>stop.name),['Tides','BACSA','Mindgate Internship','UofT','Volunteering','UWC High School']);
-assert.deepEqual(routes.singapore.map(stop=>stop.name),['Bands','Drumming History','Performances']);
+assert.deepEqual(cities.newyork.stops,['Flock','Graviton','Lunch Brake','Hunter’s Hollow','Trial in Error','Midnight Assassin']);
+assert.deepEqual(cities.mumbai.stops,['Tides','BACSA','Mindgate Internship','UofT','Volunteering','UWC High School']);
+assert.deepEqual(cities.singapore.stops,['Silver Linings','Drumming History','Art','Video Editing']);
+assert.ok(routes.newyork.some(stop=>stop.id==='missiles'));
+assert.ok(routes.singapore.some(stop=>stop.id==='performances'));
+assert.deepEqual(routes.singapore.filter(stop=>stop.pending&&cities.singapore.stops.includes(stop.name)).map(stop=>stop.id),['drumming-history','art','video-editing']);
 for(const [city,entries] of Object.entries(routes)){
-  assert.deepEqual(entries.map(entry=>entry.name),cities[city].stops);
+  const visibleEntries=entries.filter(entry=>cities[city].stops.includes(entry.name));
+  assert.deepEqual(visibleEntries.map(entry=>entry.name),cities[city].stops);
   for(const entry of entries){
     assert.ok(Array.isArray(entry.images)&&Array.isArray(entry.stack)&&Array.isArray(entry.links));
-    if(city==='singapore'){assert.equal(entry.pending,true);assert.equal(entry.body,'');}
+    if(entry.pending)assert.equal(entry.body,'');
     else assert.ok(entry.body.length>20,`${entry.name}: expected sourced content`);
     for(const image of entry.images)assert.ok(fs.existsSync(`public${image.src}`),`${entry.name}: image missing`);
     if(entry.previewImage)assert.ok(fs.existsSync(`public${entry.previewImage}`));
     for(const section of entry.featureSections||[])for(const item of section.items)assert.ok(!/<[^>]+>/.test(item.detail),'Source HTML must become plain text');
   }
-  const boards=await buildProjectBillboards(entries,28,cities[city]);
-  assert.equal(boards.entries.length,entries.length);boards.dispose();
+  const boards=await buildProjectBillboards(visibleEntries,28,cities[city]);
+  assert.equal(boards.entries.length,visibleEntries.length);boards.dispose();
 }
-console.log('Games, Experience and Music: source-backed content, exact route order, local images and blank music placeholders verified');
+console.log('Games, Experience and Music: source-backed content, exact route order, local images and pending stops verified');
 
 // Async preparation must preserve the scene and give input a turn to run.
 let yielded=false;setTimeout(()=>{yielded=true;},0);

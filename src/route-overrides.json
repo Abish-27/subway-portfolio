@@ -1,11 +1,165 @@
 {
+  "flock": {
+    "id": "flock",
+    "name": "Flock",
+    "title": "Flock",
+    "category": "Sheep-herding adventure",
+    "meta": "Updawg Studios · Sep 2026–Present",
+    "summary": "A Unity adventure about a Rough Collie bringing a scattered flock home through the Scottish Highlands.",
+    "body": "A storm has scattered the flock. As a Rough Collie, you round up sheep across meadows, forests and snowy slopes, then figure out how to get everyone home.",
+    "team": "10 teammates across U of T Computer Science (4), U of T Music (3) and Centennial College art (3).",
+    "release": "We released a playable beta and are working toward the Level Up Showcase in April 2027.",
+    "stack": [
+      "Unity",
+      "C#",
+      "Blender",
+      "CapCut"
+    ],
+    "images": [
+      {
+        "src": "/station-content/flock/cover-art.jpg",
+        "width": 2633,
+        "height": 1482,
+        "caption": "Flock cover art",
+        "alt": "Flock cover art showing a Rough Collie and sheep in a Highland valley"
+      },
+      {
+        "src": "/station-content/flock/bob-forest-puzzle.webp",
+        "width": 1440,
+        "height": 794,
+        "captionPrefix": "Alpha build",
+        "caption": "Bob’s forest crossing",
+        "alt": "A wooded clearing in Flock with Bob lying in the gap across the trail"
+      },
+      {
+        "src": "/station-content/flock/forest-playtest.webp",
+        "width": 1800,
+        "height": 979,
+        "captionPrefix": "Beta build",
+        "caption": "Bob’s forest crossing",
+        "alt": "A sheep beside boulders on a pine-lined trail, with the game minimap in the corner"
+      }
+    ],
+    "links": [
+      {
+        "label": "Play Flock on itch.io",
+        "url": "https://sevoi.itch.io/flock"
+      }
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=-jFCut6dvgE",
+      "embedUrl": "https://www.youtube-nocookie.com/embed/-jFCut6dvgE",
+      "credit": "I directed, produced and edited the trailer in CapCut. I cut the gameplay footage and layered sound effects, ambience and music to fit each scene."
+    },
+    "contributions": [
+      {
+        "title": "Flocking and player mechanics",
+        "summary": "I wrote the Boids flocking algorithm in C# for Unity. Each sheep uses up to five neighbours within 8 m to stay with the group, match its heading and keep enough space to avoid bunching up. I also built the bark response that helps players move the flock.",
+        "details": [
+          "The standard sheep profile uses weights of 1.5 for cohesion, 0.5 for alignment and 5.0 for separation. Separation uses a squared falloff within 0.35 m, so the closest sheep get the strongest push. I staggered steering updates at about 20 Hz per sheep.",
+          "After studio testers reported frame-rate drops, I moved steering and fear calculations to a dedicated worker thread. Unity’s main thread handles the snapshot, obstacle checks and Rigidbody movement. One recorded playtest had 59 sheep active at once."
+        ],
+        "image": {
+          "src": "/station-content/flock/meadow-herding.webp",
+          "stillSrc": "/station-content/flock/meadow-herding-still.webp",
+          "width": 800,
+          "height": 600,
+          "alt": "A collie herding sheep across a grassy meadow beneath snow-covered mountains"
+        },
+        "link": {
+          "label": "Try the early herding prototype",
+          "url": "https://abush27.itch.io/flock-build"
+        }
+      },
+      {
+        "title": "Puzzles and level design",
+        "summary": "I helped design the levels and puzzles around moving the whole flock through an obstacle. Players rescue Bob to make a crossing in the forest, then steer the flock behind cover before a snowball rolls down the mountain.",
+        "details": [
+          "Bob’s rescue teaches players how to drive off wolves with the dog’s bark. Once he’s free, you guide him toward a gap, where he rolls into place so the flock can cross.",
+          "I also adjusted rigs, animations and the art team’s models in Blender for use in Unity."
+        ],
+        "image": {
+          "src": "/station-content/flock/forest-trail.webp",
+          "stillSrc": "/station-content/flock/forest-trail-still.webp",
+          "width": 800,
+          "height": 600,
+          "alt": "A collie on a forest path near the pulley holding Bob above a fire"
+        }
+      },
+      {
+        "title": "Audio design and integration",
+        "summary": "I built the audio manager and integrated the team’s music, ambience and sound effects in Unity. I made cues respond to the game, including mountain wind that gets louder as the player climbs.",
+        "details": [
+          "I used crossfades between audio layers and added variations to barks and bleats. When sheep get scared, they bleat more often and at a higher pitch."
+        ],
+        "image": {
+          "src": "/station-content/flock/wolf-encounter.webp",
+          "stillSrc": "/station-content/flock/wolf-encounter-still.webp",
+          "width": 800,
+          "height": 600,
+          "alt": "Wolves approaching a group of sheep on a snowy trail"
+        }
+      },
+      {
+        "title": "Playtesting and iteration",
+        "summary": "I ran playtests with U of T students and developers from Behaviour Interactive and Zynga. I built a logger to track player actions and when sheep split off, so we could compare what players told us with what happened during their runs.",
+        "details": [
+          "I also collected feedback from game developers at Epic Games and Unity.",
+          "The logger sampled flock grouping, isolation and player actions every half-second. It exported CSV timelines and JSON summaries so we could match player feedback with moments when the flock split or sheep got left behind."
+        ],
+        "image": {
+          "src": "/station-content/flock/mountain-snowball.webp",
+          "stillSrc": "/station-content/flock/mountain-snowball-still.webp",
+          "width": 800,
+          "height": 600,
+          "alt": "A collie following the flock along a mountain trail as a giant snowball rolls toward them"
+        }
+      }
+    ],
+    "documents": [
+      {
+        "title": "Creative Brief",
+        "summary": "A low-poly Highland adventure about finding and guiding a scattered flock.",
+        "sections": [
+          {
+            "heading": "The herding loop",
+            "detail": "Find lost sheep, steer them by positioning the dog or barking, then guide them across terrain and around hazards. Stalking lets you approach without spooking the flock, and different sheep temperaments change how you round them up."
+          },
+          {
+            "heading": "Setting and tone",
+            "detail": "The brief pairs open meadows and a Celtic-inspired soundscape with darker forest and mountain stretches. The flock grows as you go, so terrain that is easy for the dog can still be a puzzle for the group."
+          }
+        ]
+      },
+      {
+        "title": "Playtest Report",
+        "summary": "What changed after student and studio playtests, and what the beta still needed.",
+        "sections": [
+          {
+            "heading": "How we tested",
+            "detail": "We compared telemetry with observations of where players got lost or stuck. Three groups of developers tried the game at Behaviour Interactive, and five people tested the beta."
+          },
+          {
+            "heading": "What we changed",
+            "detail": "When players struggled to line Bob up on a pressure plate, we redesigned the puzzle so he rolls into a gap and widened the trigger from about 0.3 to 3.5 metres. We also increased sheep cohesion in response to a bark, so the flock could move together more easily."
+          },
+          {
+            "heading": "What the beta surfaced",
+            "detail": "Some testers still missed where to take Bob, and three asked for advance warning before the mountain snowball. The next iteration called for clearer environmental cues for both puzzles."
+          }
+        ]
+      }
+    ],
+    "pending": false
+  },
   "tides": {
     "id": "tides",
     "name": "Tides",
     "title": "Tides",
     "category": "Co-Founder & CTO",
-    "meta": "Jul 2025–Present · Launched September 10",
-    "tagline": "More nights out. Fewer empty venues.",
+    "meta": "Jul 2025–Present",
+    "launchNote": "Launched September 10",
+    "tagline": "A marketplace for off-peak deals on local activities.",
     "summary": "Built the web, mobile and backend platform for an activity marketplace. Live in Melbourne and Sydney with 200+ active users and 16+ partner businesses.",
     "body": "I built Tides end to end: consumer web and mobile apps, vendor tools, admin operations and the backend. It connects people looking for things to do with local venues offering deals during quieter hours.",
     "stack": [
@@ -21,8 +175,12 @@
         "url": "https://tides.deals"
       },
       {
-        "label": "For venue partners",
-        "url": "https://tides.deals/partners"
+        "label": "Instagram",
+        "url": "https://www.instagram.com/tides_deals/"
+      },
+      {
+        "label": "LinkedIn",
+        "url": "https://www.linkedin.com/company/tidesco/home/"
       }
     ],
     "metrics": [
@@ -159,11 +317,7 @@
     "links": [
       {
         "label": "BACSA Website",
-        "url": "https://www.bacsauoft.ca/"
-      },
-      {
-        "label": "Challenge resources · GitHub",
-        "url": "https://github.com/Abish-27/BACSAHacks-ClosedChallenge"
+        "url": "https://www.bacsauoft.com/"
       },
       {
         "label": "BACSA Hacks · Devpost",
@@ -173,54 +327,52 @@
     "images": [
       {
         "src": "/station-content/bacsa/bacsahacks.jpeg",
-        "caption": "Hosting the hackathon",
-        "detail": "Introducing the event and walking participants through the schedule.",
+        "caption": "Hosting the Hackathon",
         "alt": "Abish at the lectern presenting the hackathon schedule"
       },
       {
+        "src": "/station-content/bacsa/fingerprint-workshop.webp",
+        "caption": "Teaching DNA/Fingerprint Analysis Workshop",
+        "alt": "Students attending the fingerprint-analysis workshop led by Abish"
+      },
+      {
         "src": "/station-content/bacsa/bacsa2.jpeg",
-        "caption": "Opening ceremony",
-        "detail": "The group gathered at the start of the Forensics & Biotech Hackathon.",
+        "caption": "Opening Ceremony",
         "alt": "Hackathon participants gathered for an opening-ceremony group photo"
       },
       {
         "src": "/station-content/bacsa/bacsa3.jpeg",
-        "caption": "A crime scene built for testing",
-        "detail": "I designed a simulated crime scene with DNA and fingerprint samples so students could test their forensic models and identify a suspect.",
+        "caption": "Building a Mock Crime Scene",
         "alt": "Simulated crime scene with caution tape and forensic evidence samples arranged on classroom desks"
-      },
-      {
-        "src": "/station-content/bacsa/fingerprint-workshop.webp",
-        "caption": "Teaching fingerprint analysis",
-        "detail": "I led a workshop on matching crime-scene fingerprints using OpenCV (cv2), ORB feature detection and brute-force descriptor matching.",
-        "alt": "Students attending the fingerprint-analysis workshop led by Abish"
       }
     ],
     "featuresTitle": "Leadership Work",
     "featureSections": [
       {
         "title": "Vice President, Computer Science",
+        "period": "May 2026 - Present",
         "items": [
           {
-            "label": "May 2026 - Present",
-            "detail": "Overseeing the CS department, managing a team of 10+, and coordinating with 6 other departments across BACSA."
+            "label": "Department leadership",
+            "detail": "Lead BACSA’s Computer Science department, manage a team of 10+, and coordinate technical work with six other departments."
           },
           {
-            "label": "Technical programming",
-            "detail": "Coordinate interdisciplinary workshops and flagship events across computer science, biotechnology and the association’s other departments."
+            "label": "Website and event support",
+            "detail": "Manage the BACSA website and handle technical needs for events run by the biotechnology team and other departments."
+          },
+          {
+            "label": "Workshops and BACSA Hacks 2027",
+            "detail": "Organize AI and computer science workshops and help plan BACSA Hacks 2027."
           }
         ]
       },
       {
         "title": "Director of Hackathon",
+        "period": "Sep 2025 - May 2026",
         "items": [
           {
-            "label": "Sep 2025 - May 2026",
+            "label": "Hackathon leadership",
             "detail": "Led end-to-end planning and execution of BACSA Hacks, one of Toronto’s largest bioinformatics hackathons, with 100+ signups."
-          },
-          {
-            "label": "Challenge design",
-            "detail": "Designed DNA sequence-analysis and fingerprint-identification challenges using Python, Biopython and OpenCV."
           },
           {
             "label": "Operations",
@@ -233,19 +385,29 @@
           {
             "label": "Hands-on forensics",
             "detail": "Led a fingerprint-analysis workshop using OpenCV, ORB features and brute-force matching, and designed a simulated crime scene with DNA and fingerprint evidence for students to test their models and identify a suspect."
-          }
-        ]
-      },
-      {
-        "title": "Closed Challenge Resources",
-        "items": [
-          {
-            "label": "Starter code & evidence formats",
-            "detail": "Created starter resources for fingerprint matching and DNA analysis, with BMP fingerprint images and FASTA DNA sequences so teams had a common starting point."
           },
           {
-            "label": "Reasoning under uncertainty",
-            "detail": "Designed the challenge around a forensic support system that ranks suspects, reports confidence scores and explains its conclusions. The brief encouraged teams to improve on the starter code and handle noisier evidence."
+            "label": "Challenge design",
+            "detail": "Designed DNA sequence-analysis and fingerprint-identification challenges using Python, Biopython and OpenCV.",
+            "resources": {
+              "title": "Closed Challenge Resources",
+              "items": [
+                {
+                  "label": "Starter code & evidence formats",
+                  "detail": "Created starter resources for fingerprint matching and DNA analysis, with BMP fingerprint images and FASTA DNA sequences so teams had a common starting point."
+                },
+                {
+                  "label": "Reasoning under uncertainty",
+                  "detail": "Designed the challenge around a forensic support system that ranks suspects, reports confidence scores and explains its conclusions. The brief encouraged teams to improve on the starter code and handle noisier evidence."
+                }
+              ],
+              "links": [
+                {
+                  "label": "Challenge resources · GitHub",
+                  "url": "https://github.com/Abish-27/BACSAHacks-ClosedChallenge"
+                }
+              ]
+            }
           }
         ]
       }
@@ -275,8 +437,8 @@
   "mindgate": {
     "kind": "project",
     "title": "Mindgate Solutions",
-    "tagline": "Java Software Developer Intern · Mindgate Solutions · Mumbai",
-    "meta": "Jul 2023 — Aug 2023",
+    "tagline": "Software Developer Intern · Mindgate Solutions · Mumbai",
+    "meta": "July 2023 – Aug. 2023",
     "stack": [
       "Java",
       "JSP",
@@ -326,7 +488,7 @@
     "links": [],
     "previewImage": "/station-content/mindgate/billboard-preview.webp",
     "pending": false,
-    "role": "Java Software Developer Intern",
+    "role": "Software Developer Intern",
     "portalPurpose": "A web-based workspace for bank employees to create, retrieve, update and delete records through a connected frontend and database.",
     "layers": [
       {
@@ -1082,5 +1244,36 @@
     "location": "Singapore",
     "galleryLayout": "compact",
     "tagline": "United World College of South East Asia · IB Diploma"
+  },
+  "bands": {
+    "id": "bands",
+    "name": "Silver Linings",
+    "title": "Silver Linings",
+    "category": "Live music",
+    "summary": "My band, Silver Linings, and a photo gallery from our shows in Toronto and Hamilton.",
+    "body": "I play in Silver Linings and built the band’s gallery site. These are photos from our shows in Toronto and Hamilton.",
+    "stack": [],
+    "previewImage": "/station-content/silver-linings/bovine/dsc07823-thumb.webp",
+    "images": [
+      {
+        "src": "/station-content/silver-linings/bovine/dsc07823.webp",
+        "caption": "Silver Linings live at Bovine Sex Club",
+        "alt": "Wide view of Silver Linings onstage beneath a disco ball in red and purple light",
+        "width": 2200,
+        "height": 1467
+      }
+    ],
+    "links": [
+      {
+        "label": "Band website",
+        "url": "https://silverliningsband.com/"
+      },
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/silverlinings.to/"
+      }
+    ],
+    "featureSections": [],
+    "pending": false
   }
 }

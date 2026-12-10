@@ -1,5 +1,6 @@
 import './tides-detail.css';
-// A compact product story inside the existing station dialog.
+import { renderStationRole } from './station-role.js';
+// Product story for the Tides station page.
 export function renderTidesDetail(container, project) {
   const make = (tag, className, text) => {
     const node = document.createElement(tag);
@@ -8,9 +9,9 @@ export function renderTidesDetail(container, project) {
     return node;
   };
   const hero = make('header', 'tides-hero');
+  hero.append(renderStationRole(project.category, project.meta, project.launchNote));
   const intro = make('div', 'tides-intro');
-  intro.append(make('p', 'tides-kicker', `${project.category} / ${project.meta}`));
-  const title = make('h1', '', project.title); title.id = 'modal-title';
+  const title = make('h1', '', project.title); title.id = 'station-title';
   intro.append(title, make('h2', 'tides-tagline', project.tagline), make('p', 'tides-intro-copy', project.body));
   const links = make('div', 'tides-links');
   project.links.forEach(link => {

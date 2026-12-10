@@ -5,7 +5,7 @@ export function renderBangerDetail(container, project) {
   const hero=make('header','banger-hero');
   const intro=make('div');
   intro.append(make('p','banger-kicker','Procedural composition / Systems programming'));
-  const title=make('h1','',project.title);title.id='modal-title';
+  const title=make('h1','',project.title);title.id='station-title';
   intro.append(title,make('p','banger-lead',project.tagline),make('p','banger-intro',project.body));
   const links=make('div','detail-links');
   project.links.forEach(link=>{const a=make('a','',`${link.label} ↗`);a.href=link.url;a.target='_blank';a.rel='noopener noreferrer';links.append(a);});intro.append(links);

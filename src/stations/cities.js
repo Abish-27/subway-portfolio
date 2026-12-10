@@ -1,8 +1,8 @@
-export const cities = {
+const cityDefinitions = {
   newyork: {
     id:'newyork', city:'New York', line:'Games', code:'G', color:'#75ad73',
     background:'#090d10', fog:.033, ambient:.5, key:'#ffd4a0', keyIntensity:.78,
-    stops:['Graviton','Flock','Lunch Brake',"Hunter’s Hollow",'Trial in Error','Midnight Assassin','Missiles'], local:'DOWNTOWN · GAMES LINE',
+    stops:['Flock','Graviton','Lunch Brake',"Hunter’s Hollow",'Trial in Error','Midnight Assassin','Missiles'], local:'DOWNTOWN · GAMES LINE',
     character:'Riveted steel · ceramic mosaics · late-night amber',
   },
   mumbai: {
@@ -20,7 +20,24 @@ export const cities = {
   singapore: {
     id:'singapore', city:'Singapore', line:'Music & Creative', code:'C', color:'#dfa64a',
     background:'#091318', fog:.03, ambient:.6, key:'#ffe5bd', keyIntensity:.75,
-    stops:['Bands','Drumming History','Performances'], local:'创意 · CREATIVE CIRCLE',
+    stops:['Silver Linings','Drumming History','Art','Performances','Video Editing'], local:'创意 · CREATIVE CIRCLE',
     character:'Curved metal · glass doors · restrained cyan light',
   },
 };
+
+const hiddenStops = {
+  toronto: new Set(['Glacier', 'Stock Trader', 'Ghostnote', 'SCRAT']),
+  newyork: new Set(['Missiles']),
+  singapore: new Set(['Performances']),
+};
+
+// Filter arrays aligned with the complete stop order, including the map coordinates.
+export function selectVisibleStopEntries(cityId, entries) {
+  const hidden = hiddenStops[cityId];
+  return hidden ? entries.filter((_, index) => !hidden.has(cityDefinitions[cityId].stops[index])) : entries;
+}
+
+export const cities = Object.fromEntries(Object.entries(cityDefinitions).map(([id, city]) => [
+  id,
+  { ...city, stops: selectVisibleStopEntries(id, city.stops) },
+]));

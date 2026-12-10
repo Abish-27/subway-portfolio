@@ -26,8 +26,8 @@ function normalize(id,name,station,{category,items}={}){
   return {...c,id,name,title:c.title||name,category:category||station.city||'Portfolio',summary:station.ticketBlurb||c.tagline||itemBody.slice(0,180),body:plain(c.body)||itemBody,stack:c.stack||[],images:images(id,media),links,featureSections:[...(c.featureSections||[]),...itemSections,...coursework],previewImage:fs.existsSync(`public/station-content/${id}/billboard-preview.webp`)?`/station-content/${id}/billboard-preview.webp`:undefined,pending:false};
 }
 const games=[
+ overrides.flock,
  normalize('graviton','Graviton',source.graviton),
- {id:'flock',name:'Flock',title:'Flock',category:'Sheep-herding game',meta:'Team project · In development',summary:'A sheep-herding game with a playable dog, flock behaviour, and a bark mechanic that scatters nearby sheep.',body:'Flock is a team sheep-herding game. My published prototype focuses on the dog’s bark and the sheep scatter response: nearby sheep choose randomized directions away from the dog and accelerate. I tuned the scatter duration, angle, speed, and weight through playtesting, balancing the ability to move a larger flock against the unpredictability of each bark.',stack:[],images:[],links:[{label:'Flock prototype',url:'https://abush27.itch.io/flock-build'},{label:'Team project',url:'https://sevoi.itch.io/flock'}],featureSections:[],pending:false},
  normalize('lunch-brake','Lunch Brake',source['lunch-brake']),
  normalize('hunters-hollow',"Hunter’s Hollow",source['hunters-hollow']),
  normalize('trial-in-error','Trial in Error',source['trial-in-error']),
@@ -45,7 +45,7 @@ const experience=[
 ];
 experience[5].summary='IB Diploma at UWCSEA in Singapore, with higher-level Mathematics, Computer Science, and Physics.';
 experience[5].meta='2022–2024 · IB Diploma: 41/45';
-const music=[['bands','Bands'],['drumming-history','Drumming History'],['performances','Performances']].map(([id,name])=>({id,name,title:name,category:'Music & Creative',summary:'',body:'',stack:[],images:[],links:[],featureSections:[],pending:true}));
+const music=[['bands','Silver Linings'],['drumming-history','Drumming History'],['art','Art'],['performances','Performances'],['video-editing','Video Editing']].map(([id,name])=>({id,name,title:name,category:'Music & Creative',summary:'',body:'',stack:[],images:[],links:[],featureSections:[],pending:true}));
 const applyOverrides=entries=>entries.map(entry=>overrides[entry.id]||entry);
 fs.writeFileSync('src/route-content.json',JSON.stringify({newyork:applyOverrides(games),mumbai:applyOverrides(experience),singapore:applyOverrides(music)},null,2)+'\n');
-console.log(`Prepared ${games.length} games, ${experience.length} experience stops and ${music.length} creative placeholders.`);
+console.log(`Prepared ${games.length} games, ${experience.length} experience stops and ${music.length} creative stops.`);
