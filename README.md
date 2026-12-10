@@ -14,13 +14,4 @@
 
 Abish Kulkarni’s portfolio is a 3D subway built with Three.js and Vite. Pick an object at the ticket counter to board a line, then scroll or select a stop to visit its exhibit. Click the train to switch models or open the subway map to jump to a station.
 
-## Run locally
-
-```sh
-npm install
-npm run dev
-```
-
-Open [localhost:5173](http://localhost:5173/). Run `npm run build` to generate the static site in `dist/`.
-
-[Asset and music credits](public/credits.html) · [Station design](STATION-DESIGN.md) · [Performance notes](PERFORMANCE.md)
+Visit the live portfolio at [abishkulkarni.com](https://abishkulkarni.com/).
