@@ -21,3 +21,6 @@ Static selection thumbnails under train-previews/ were rendered from these exact
 models in Blender 4.5, then trimmed to their visible bounds. They carry the same
 CC0 source credit. The train selector lazily loads only a chosen model's files;
 there is no online asset dependency in the running site.
+
+December 11, 2026: the rear electric cab faces outward (+Z), opposing the leading cab (-Z). This reuses the existing modeled nose, windshield and lamps instead of presenting the flat inter-car end to the chase camera. The steam locomotive and passenger coach retain their original orientation. The cab reversal adds no meshes or textures; the separate coach-window adaptation is described below.
+The steam coach also receives a rear window assembled from 50 existing side-window faces, including the original frame and glass UVs, in Blender. Reproduce with `blender --background --python scripts/prepare-coach-rear.py` using the retained Kenney source pack. It adds one mesh and 50 triangles; the original engine/coach orientation, palette and wheel nodes remain intact. The complete steam train now has 3,024 triangles.

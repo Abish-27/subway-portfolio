@@ -56,7 +56,8 @@ export function buildTrainModel(definition,sources,sharedTexture){
       node.castShadow=true;node.receiveShadow=true;
     });
     // Kenney's front points along +Z; travel down the track is -Z.
-    const car=new T.Group();car.add(model);car.rotation.y=Math.PI;
+    const car=new T.Group();car.add(model);car.rotation.y=index&&definition.id!=='steam'?0:Math.PI;
+    car.name=index?'rear-car':'leading-car';
     const length=bounds.getSize(new T.Vector3()).z;
     if(index)car.position.z=cars[0].length/2+length/2+.18;
     root.add(car);cars.push({root:car,length});

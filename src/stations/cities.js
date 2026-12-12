@@ -1,6 +1,6 @@
 const cityDefinitions = {
   newyork: {
-    id:'newyork', city:'New York', systemName:'New York Subway', line:'Games', code:'G', color:'#75ad73',
+    id:'newyork', city:'New York', systemName:'New York Subway', line:'Games', code:'G', color:'#d2604d',
     background:'#090d10', fog:.033, ambient:.5, key:'#ffd4a0', keyIntensity:.78,
     stops:['Flock','Graviton','Lunch Brake',"Hunter’s Hollow",'Trial in Error','Midnight Assassin','Missiles'], local:'DOWNTOWN · GAMES LINE',
     character:'Riveted steel · ceramic mosaics · late-night amber',
@@ -12,7 +12,7 @@ const cityDefinitions = {
     character:'Elevated platforms · blue enamel · monsoon reflections',
   },
   toronto: {
-    id:'toronto', city:'Toronto', systemName:'Toronto TTC', line:'Projects & Builds', code:'P', color:'#d2604d',
+    id:'toronto', city:'Toronto', systemName:'Toronto TTC', line:'Projects & Builds', code:'P', color:'#75ad73',
     background:'#111413', fog:.031, ambient:.65, key:'#ffe2b2', keyIntensity:1,
     stops:['NeuroNorth','SHADE','Banger Generator','Watchtower','Glacier','Timetable Builder','Stock Trader','Ghostnote','SCRAT'], local:'NORTHBOUND · PROJECTS & BUILDS',
     character:'Glazed tile · bold lettering · red platform seating',

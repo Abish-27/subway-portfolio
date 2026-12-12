@@ -7,7 +7,7 @@ import {mapRoutes} from '../src/transit-map-layout.js';
 import {buildEnvironment,buildEnvironmentAsync} from '../src/stations/build-environment.js';
 import {buildTicketHall} from '../src/stations/build-ticket-hall.js';
 import {lightFlicker} from '../src/stations/light-flicker.js';
-import {renderingProfile,RouteCache,FrameQuality} from '../src/stations/performance.js';
+import {renderingProfile,prefersLightRendering,RouteCache,FrameQuality} from '../src/stations/performance.js';
 
 assert.equal(cities.toronto.line,'Projects & Builds');
 assert.deepEqual(cities.toronto.stops,['NeuroNorth','SHADE','Banger Generator','Watchtower','Timetable Builder']);
@@ -100,6 +100,13 @@ for(const [width,height] of [[1440,900],[390,844],[760,700]]){
   for(const entry of hall.deskObjects.entries.values()){
     const projected=entry.anchor.getWorldPosition(new Vector3()).project(camera);
     assert.ok(Math.abs(projected.x)<.95 && Math.abs(projected.y)<.85,`Counter prop outside ${width}x${height} camera`);
+    const surface=entry.placard.surface;surface.updateWorldMatrix(true,false);
+    assert.ok(surface.isMesh,'Route labels must be actual scene surfaces');
+    const bounds=surface.geometry.boundingBox;
+    for(let corner=0;corner<4;corner++){
+      const labelPoint=new Vector3(corner&1?bounds.max.x:bounds.min.x,corner&2?bounds.max.y:bounds.min.y,0).applyMatrix4(surface.matrixWorld).project(camera);
+      assert.ok(Math.abs(labelPoint.x)<.98&&Math.abs(labelPoint.y)<.98,`Physical placard outside ${width}x${height} camera`);
+    }
   }
 }
 hall.hover('mumbai');hall.board('mumbai');hall.update(2,true,.05);
@@ -183,3 +190,13 @@ assert.ok(adaptive.ratio<1.25,'Sustained slow frames should reduce resolution');
 for(let i=0;i<1200;i++)adaptive.sample(40,20000+i*100);
 assert.ok(adaptive.ratio>=.85,'Adaptive resolution must respect its lower quality bound');
 console.log('Performance: async construction yields, phone texture/light budgets, fixed light counts, bounded route cache and adaptive quality verified');
+
+assert.equal(prefersLightRendering({}),false);
+assert.equal(prefersLightRendering({deviceMemory:4,hardwareConcurrency:8}),true);
+assert.equal(prefersLightRendering({deviceMemory:16,hardwareConcurrency:4}),true);
+assert.equal(prefersLightRendering({deviceMemory:16,hardwareConcurrency:12}),false);
+assert.equal(prefersLightRendering({mode:'low',deviceMemory:16,hardwareConcurrency:12}),true);
+assert.equal(prefersLightRendering({mode:'high',deviceMemory:2,hardwareConcurrency:2}),false);
+const olderDesktop=renderingProfile({lowPower:true});
+assert.equal(olderDesktop.lightBudget,6);assert.equal(olderDesktop.cacheSize,1);assert.equal(olderDesktop.maxPixelRatio,1.25);
+console.log('Older desktops: constrained hardware and explicit quality overrides select bounded rendering settings');

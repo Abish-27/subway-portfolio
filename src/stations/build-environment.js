@@ -1,3 +1,5 @@
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {architectureKit} from './architecture.js';
 import * as T from 'three';
 import {lightFlicker} from './light-flicker.js';
 import {renderingProfile,yieldToBrowser} from './performance.js';
@@ -20,6 +22,7 @@ function* environmentSteps(theme, templates, spacing, options) {
   const flickers=[],liveLights=[];
   const routeExtension=Math.max(0,theme.stops.length-3)*spacing;
   const own=resource=>(owned.add(resource),resource);
+  const kit=architectureKit(templates,own,quality);
   const geo=(key,create)=>{if(!geometry.has(key))geometry.set(key,own(create()));return geometry.get(key);};
   function mat(color,options={}){
     const key=JSON.stringify([color,options]);
@@ -34,7 +37,7 @@ function* environmentSteps(theme, templates, spacing, options) {
     const mesh=new T.Mesh(geo('cylinder',()=>new T.CylinderGeometry(1,1,1,12)),mat(color));
     mesh.position.set(x,y,z);mesh.scale.set(r,h,r);mesh.castShadow=!quality.mobile||r>.08;parent.add(mesh);return mesh;
   }
-  function glow(parent,x,y,z,w,h,d,color,intensity=1.5){return cube(parent,x,y,z,w,h,d,color,{emissive:color,emissiveIntensity:intensity,roughness:.4});}
+  function glow(parent,x,y,z,w,h,d,color,intensity=1.5){if(y>5&&Math.max(w,d)>1)kit(parent,'trough-lamp',x,y-.04,z,Math.max(w,.25),.14,Math.max(d,.25),0,'#e4d1ac');return cube(parent,x,y,z,w,h,d,color,{emissive:color,emissiveIntensity:intensity,roughness:.4});}
   function light(parent,x,y,z,color,intensity=26,range=17){const lamp=new T.PointLight(color,intensity,range,2);lamp.position.set(x,y,z+parent.position.z);lamp.userData.stationIndex=parent.userData.stationIndex??0;lamp.userData.baseIntensity=intensity;liveLights.push(lamp);return lamp;}
   function flickerFixture(mesh,lamp,seed,depth){
     mesh.material=own(mesh.material.clone());
@@ -90,12 +93,21 @@ function* environmentSteps(theme, templates, spacing, options) {
   }
   const floorTexture=tileTexture(theme.id==='mumbai'?'#77766c':theme.id==='singapore'?'#69797b':theme.id==='toronto'?'#8b8878':'#706b5a','#343c38',{dirty:theme.id==='newyork'});
   floorTexture.wrapS=floorTexture.wrapT=T.RepeatWrapping;floorTexture.repeat.set(2,4);
-  const wallTexture=tileTexture(theme.id==='toronto'?'#c5bc9e':theme.id==='mumbai'?'#9cabb0':'#b9b49f','#62695c',{brick:theme.id==='newyork',dirty:theme.id==='newyork'});
-  wallTexture.wrapS=wallTexture.wrapT=T.RepeatWrapping;wallTexture.repeat.set(4,1);
+  const wallTexture=templates.wall_metro?null:tileTexture(theme.id==='toronto'?'#c5bc9e':theme.id==='mumbai'?'#9cabb0':'#b9b49f','#62695c',{brick:theme.id==='newyork',dirty:theme.id==='newyork'});
+  if(wallTexture){wallTexture.wrapS=wallTexture.wrapT=T.RepeatWrapping;wallTexture.repeat.set(4,1);}
   const floorMat=own(new T.MeshStandardMaterial({map:floorTexture,roughness:theme.id==='singapore'?.28:theme.id==='mumbai'?.35:.7,metalness:theme.id==='singapore'?.2:0}));
   const wallMat=own(new T.MeshStandardMaterial({map:wallTexture,roughness:.5}));
   function floor(parent){const mesh=new T.Mesh(geo('floor',()=>new T.PlaneGeometry(8.5,28)),floorMat);mesh.rotation.x=-Math.PI/2;mesh.position.set(-2.9,.85,4);mesh.receiveShadow=true;parent.add(mesh);}
-  function wall(parent,x,y,z,width,height,rotation){const mesh=new T.Mesh(geo('plane',()=>new T.PlaneGeometry(1,1)),wallMat);mesh.position.set(x,y,z);mesh.scale.set(width,height,1);mesh.rotation.y=rotation;mesh.receiveShadow=true;parent.add(mesh);}
+  function wall(parent,x,y,z,width,height,rotation){
+    if(templates.wall_metro){
+      const bays=Math.ceil(width/2),bayWidth=width/bays;
+      for(let i=0;i<bays;i++){
+        const offset=-width/2+bayWidth*(i+.5);
+        const model=asset(parent,'wall_metro',x+Math.cos(rotation)*offset,y-height/2,z-Math.sin(rotation)*offset,rotation);
+        model.scale.set(bayWidth/2,height/4,1);
+      }
+    }else{const mesh=new T.Mesh(geo('plane',()=>new T.PlaneGeometry(1,1)),wallMat);mesh.position.set(x,y,z);mesh.scale.set(width,height,1);mesh.rotation.y=rotation;mesh.receiveShadow=true;parent.add(mesh);}
+  }
   const styledAssets=new Map();
   function asset(parent,name,x,y,z,rotation=0,scale=1){
     if(!templates[name])return null;
@@ -113,9 +125,8 @@ function* environmentSteps(theme, templates, spacing, options) {
     asset(seating,'bench_metro',0,.85,0);
   }
   function railing(parent,x,z,length){
-    for(let dz=-length/2;dz<=length/2;dz+=2){tube(parent,x,1.7,z+dz,.045,1.7,'#7c8987');}
-    const rail=tube(parent,x,2.5,z,.045,length,'#99aaa6');rail.rotation.x=Math.PI/2;
-    for(const y of [1.45,1.95])cube(parent,x,y,z,.035,.035,length,'#7c8987');
+    for(let dz=-length/2+1;dz<length/2;dz+=2)
+      kit(parent,'railing',x,.85,z+dz,2,1.65,.1,Math.PI/2,'#afbec1');
   }
   function stationBase(index){
     const station=new T.Group();station.position.z=-index*spacing;station.userData.stationIndex=index;root.add(station);
@@ -167,16 +178,10 @@ function* environmentSteps(theme, templates, spacing, options) {
     if(theme.id==='newyork'){
       wall(s,-7.4,3.5,-.5,17,5.3,Math.PI/2);
       wall(s,8.51,2.9,-.5,17,5.4,-Math.PI/2);
-      cube(s,-3,6.05,-.5,9,.3,18,'#2c332e');
+      for(const z of [-6.5,-.5,5.5]){const roof=kit(s,'roof',-3,5.85,z,8.9,.28,5.95,0,'#859681');if(roof){roof.rotation.x=Math.PI;roof.position.y=6.13;}}
       for(const z of [-7,0,7]){
-        // I-section columns and riveted caps, not cylindrical posts.
-        cube(s,-1,3.4,z,.12,5.1,.5,'#29473c');
-        for(const dx of [-.22,.22])cube(s,-1+dx,3.4,z,.12,5.1,.6,'#29473c');
-        cube(s,-1,.96,z,.8,.22,.8,'#34473d');cube(s,-1,5.85,z,1.1,.3,.9,'#34473d');
-        cube(s,-3.2,5.8,z,9,.3,.5,'#31473c');
-        for(const y of [1.4,2.5,3.6,4.7])for(const dx of [-.22,.22]){
-          const rivet=new T.Mesh(geo('rivet',()=>new T.SphereGeometry(.045,6,4)),mat('#758274'));rivet.position.set(-1+dx,y,z+.32);s.add(rivet);
-        }
+        kit(s,'column',-1,.85,z,.65,4.95,.65,0,'#5c8069');
+        kit(s,'cornice',-3.2,5.65,z,9,.3,.5,0,'#80917d');
       }
       for(const x of [-6.7,-6.4,-6.1]){const pipe=tube(s,x,5.45,-.5,.055,18,'#665f4d');pipe.rotation.x=Math.PI/2;}
       for(const z of [-6,0,6]){
@@ -196,9 +201,9 @@ function* environmentSteps(theme, templates, spacing, options) {
     if(theme.id==='toronto'){
       wall(s,-7.4,3.3,-.5,17,4.9,Math.PI/2);wall(s,8.51,2.9,-.5,17,5.4,-Math.PI/2);
       for(const y of [1.55,3.9])cube(s,-7.29,y,-.5,.08,.3,17,'#436d50');
-      cube(s,-3,5.8,-.5,9,.2,18,'#a3a18b');
+      for(const z of [-6.5,-.5,5.5]){const roof=kit(s,'roof',-3,5.65,z,8.9,.25,5.95,0,'#d8cdb0');if(roof){roof.rotation.x=Math.PI;roof.position.y=5.9;}}
       for(const z of [-7,0,7]){
-        cube(s,-1.4,3.3,z,.58,4.8,.58,'#b2aa8d');cube(s,-1.4,1.55,z,.62,1.5,.62,'#436d50');
+        kit(s,'column',-1.4,.85,z,.66,4.8,.66,0,'#c9c1a2');
         cube(s,-1.4,3.6,z+.31,.42,.55,.02,'#111b17');
         panel(s,-1.4,3.6,z+.33,.38,.48,label(theme.code,String(index+1),{small:true}),0);
       }
@@ -224,15 +229,14 @@ function* environmentSteps(theme, templates, spacing, options) {
       for(const x of [-6.7,-.6]){
         const columnPositions=x<-3?[-7,-2,3,7]:[-7,0,7];
         for(const z of columnPositions){
-          cube(s,x,3.8,z,.45,6,.45,'#a1afb1');cube(s,x,1.4,z,.5,1.15,.5,'#27649c');
+          kit(s,'column',x,.85,z,.5,5.95,.5,0,'#82a3b8');
           const arm=cube(s,x+(x<-3?1:-1),6.35,z,2.6,.18,.25,'#728fa1');arm.rotation.z=x<-3?.3:-.3;
         }
       }
-      for(const z of [-7,-2,3,7])cube(s,-3.5,6.8,z,8.4,.22,.3,'#68859c');
-      for(const x of [-5.7,-1.5]){
-        const roof=cube(s,x,7.05,-.5,4.4,.16,18,'#284a65',{metalness:.5,roughness:.5});roof.rotation.z=x<-3?-.12:.12;
+      for(const z of [-6.5,-.5,5.5])for(const x of [-5.7,-1.5]){
+        const roof=kit(s,'roof',x,6.9,z,4.4,.22,5.95,0,'#6a91ac');
+        if(roof){roof.rotation.x=Math.PI;roof.rotation.z=x<-3?-.12:.12;roof.position.y=7.12;}
       }
-      for(let z=-8.6;z<8;z+=.55)cube(s,-3.5,6.95,z,8.5,.055,.07,'#55718a');
       for(const z of [-5,1,6]){
         const fixture=glow(s,-3.5,6.72,z,2.2,.07,.24,'#ffd8a0');
         const lamp=light(s,-3,5.7,z,'#ffd09a',39,19);
@@ -250,12 +254,7 @@ function* environmentSteps(theme, templates, spacing, options) {
       for(const z of [-6,0,6])cube(s,8.14,1.65,z,.035,.6,4.5,'#245c87');
       cube(s,-2.7,4.6,-5,3.5,1.1,.16,'#172b3e');panel(s,-2.7,4.6,-4.9,3.3,.94,departure(index));
       clock(s,-.65,5.1,5.6);
-      // Simple industrial fans hung under the canopy; no continuous animation.
-      for(const z of [-3,4]){
-        tube(s,-4.5,6.1,z,.035,1.3,'#7b8e94');
-        const hub=new T.Group();hub.position.set(-4.5,5.5,z);s.add(hub);
-        for(let angle=0;angle<3;angle++){const blade=cube(hub,0,0,0,1.5,.04,.13,'#768b92');blade.rotation.y=angle*Math.PI*2/3;}
-      }
+      for(const z of [-3,4])kit(s,'ceiling-fan',-4.5,5.5,z,1.5,.45,1.5,0,'#acb7ad');
     }
     if(theme.id==='singapore'){
       // Satin-metal barrel roof, with cross ribs and inset linear lighting.
@@ -264,7 +263,7 @@ function* environmentSteps(theme, templates, spacing, options) {
       for(const z of [-8,-4,0,4,8]){
         const rib=new T.Mesh(geo('sg-rib',()=>new T.TorusGeometry(7.85,.065,6,40,Math.PI)),mat('#738687',{metalness:.6}));rib.position.set(.2,.4,z);s.add(rib);
       }
-      cube(s,-7.45,2.2,-.5,.25,3.8,17,'#3c5155');
+      for(const z of [-6,-.5,5])kit(s,'wall-panel',-7.4,.85,z,5.45,4.9,.22,Math.PI/2,'#adcac6');
       for(const y of [1.4,3.3])cube(s,-7.28,y,-.5,.04,.035,17,'#89a9a6');
       for(const z of [-5,4]){
         glow(s,-5.3,6.55,z,.12,.07,7.2,'#f0ddbd',1.8);
@@ -274,16 +273,22 @@ function* environmentSteps(theme, templates, spacing, options) {
       }
       const glass=own(new T.MeshPhysicalMaterial({color:'#6aacab',transparent:true,opacity:.16,roughness:.12,metalness:.15,side:T.DoubleSide,depthWrite:false}));
       glass.forceSinglePass=true;
+      const glassPanels=[];
       // Continue the screen barrier across the entire platform and station joins.
       for(let bay=0;bay<10;bay++){
         const z=-10+bay*2.8;
         cube(s,1.48,2.3,z,.09,3,.08,'#748b8e',{metalness:.7,roughness:.3});
         cube(s,1.48,1.02,z+1.4,.12,.35,2.8,'#53656b',{metalness:.6});
-        const pane=new T.Mesh(geo('plane',()=>new T.PlaneGeometry(1,1)),glass);pane.rotation.y=-Math.PI/2;pane.position.set(1.5,2.4,z+1.4);pane.scale.set(2.8,2.5,1);s.add(pane);
+        const pane=new T.Mesh(geo('plane',()=>new T.PlaneGeometry(1,1)),glass);pane.rotation.y=-Math.PI/2;pane.position.set(1.5,2.4,z+1.4);pane.scale.set(2.8,2.5,1);pane.updateMatrix();glassPanels.push(pane.geometry.clone().applyMatrix4(pane.matrix));
         cube(s,1.48,3.8,z+1.4,.14,.22,2.8,'#53656b');
         glow(s,1.4,3.92,z+1.4,.035,.045,2.8,theme.color,.9);
         for(const dz of [1.05,1.75])cube(s,1.42,2,z+dz,.035,.22,.04,'#d8cbae');
       }
+      // All panes are coplanar and share one depth-tested translucent surface.
+      // Merge per station so route visibility still culls entire nearby chunks.
+      const glassGeometry=own(mergeGeometries(glassPanels));
+      for(const piece of glassPanels)piece.dispose();
+      const screen=new T.Mesh(glassGeometry,glass);screen.name='platform-screen-glass';s.add(screen);
       // Red queue boundaries fan toward the train; outer arrows angle inward to board the
       // train (+X), while the central green arrow exits onto the platform (-X).
       let boardingTexture=textureCache.get('boarding-arrows');

@@ -1,3 +1,4 @@
+import {architectureNames} from './stations/architecture.js';
 import './style.css';
 import { setupBackgroundMusic } from './background-music.js';
 import { watchYouTubePlayback } from './youtube-playback.js';
@@ -8,11 +9,11 @@ import projectRecords from './projects.json';
 import otherRoutes from './route-content.json';
 import { cities } from './stations/cities.js';
 import { buildEnvironmentAsync } from './stations/build-environment.js';
-import { renderingProfile,RouteCache,FrameQuality,yieldToBrowser } from './stations/performance.js';
+import { renderingProfile,prefersLightRendering,RouteCache,FrameQuality,yieldToBrowser } from './stations/performance.js';
 import { buildTicketHall } from './stations/build-ticket-hall.js';
 import { createStationReveal } from './stations/station-reveal.js';
 import { createRailParticles } from './stations/rail-particles.js';
-import { prepareStationClock,prepareStationBench } from './stations/station-props.js';
+import { prepareStationClock,prepareStationBench,shareStationAtlas } from './stations/station-props.js';
 import { renderTidesDetail } from './tides-detail.js';
 import { renderMindgateDetail } from './mindgate-detail.js';
 import { renderNeuroNorthDetail } from './neuronorth-detail.js';
@@ -294,14 +295,6 @@ deskOrder.forEach((id,index)=>{
   button.type = 'button';
   button.style.setProperty('--object-color',cities[id].color);
   button.setAttribute('aria-label',`${deskNames[index]}: travel on the ${cities[id].line} line via ${cities[id].systemName}`);
-  const label = element('span', 'object-label');
-  label.setAttribute('aria-hidden', 'true');
-  label.append(
-    element('strong', '', cities[id].line),
-    element('small', 'object-city', `${cities[id].systemName} / ${cities[id].code}`),
-    element('small', 'destination-tag', '[Choose destination]'),
-  );
-  button.append(label);
   button.addEventListener('pointerenter', event => {
     if (event.pointerType !== 'touch') highlightDestination(id);
   });
@@ -587,7 +580,7 @@ function onScroll() {
   if (reduced) { journey = Math.round(progress) * spacing; showStation(Math.round(progress)); }
 }
 async function startScene(preview) {
-  const quality=renderingProfile({mobile:matchMedia('(pointer: coarse)').matches||innerWidth<761});
+  const quality=renderingProfile({mobile:matchMedia('(pointer: coarse)').matches||innerWidth<761,lowPower:prefersLightRendering({mode:new URLSearchParams(location.search).get('quality'),deviceMemory:navigator.deviceMemory,hardwareConcurrency:navigator.hardwareConcurrency})});
   document.body.classList.toggle('mobile-rendering',quality.mobile);
   const adaptiveQuality=new FrameQuality(quality,devicePixelRatio);
   // Canvas station signs must be drawn after the supplied web fonts are ready.
@@ -693,7 +686,7 @@ async function startScene(preview) {
     loader.loadAsync('/models/railroad-straight.glb'),
   ]);
   let gateClips=[];
-  const subwayNames=['bench_metro','bin_metro','ticket_machine','fare_gate'];
+  const subwayNames=['bench_metro','bin_metro','ticket_machine','fare_gate','lamp_trough_metro','wall_metro','ceiling_metro','floor_platform'];
   const subwayModels=Object.fromEntries(await Promise.all(subwayNames.map(async name=>{
     const gltf=await loader.loadAsync(`/models/subway/glb/${name}.glb`);
     if(name==='fare_gate')gateClips=gltf.animations;
@@ -707,8 +700,11 @@ async function startScene(preview) {
     });
     return [name,name==='bench_metro'?prepareStationBench(gltf.scene):gltf.scene];
   })));
+  shareStationAtlas(Object.values(subwayModels));
+  Object.assign(subwayModels,Object.fromEntries(await Promise.all(architectureNames.map(async name=>[`architecture-${name}`,(await loader.loadAsync(`/models/architecture/${name}.glb`)).scene]))));
   const furniture=Object.fromEntries(await Promise.all(['pottedPlant','benchCushion','desk','computerScreen','computerKeyboard'].map(async name=>[name,(await loader.loadAsync(`/models/furniture/${name}.glb`)).scene])));
   const consoleTemplate=(await loader.loadAsync('/models/desk-props/game-child.glb')).scene;
+  subwayModels.route_placard=(await loader.loadAsync('/models/desk-props/route-placard.glb')).scene;
   const stationBin=(await loader.loadAsync('/models/props/trash-bin-creativetrio.glb')).scene;
   subwayModels.station_clock=prepareStationClock((await loader.loadAsync('/models/props/analog-clock-google.glb')).scene);
   subwayModels.vending_machine=(await loader.loadAsync('/models/props/vending-machine-jtoastie.glb')).scene;
@@ -912,7 +908,7 @@ async function startScene(preview) {
     if(performance.now()-diagnosticAt<750)return;diagnosticAt=performance.now();
     const sorted=[...frameTimes].sort((a,b)=>a-b),p95=sorted[Math.floor(sorted.length*.95)]||0;
     let visibleMeshes=0;environment.root.traverseVisible(node=>{if(node.isMesh)visibleMeshes++;});
-    diagnostics.textContent=JSON.stringify({city:inHall?'hall':currentCity.id,mobile:quality.mobile,pixelRatio:+adaptiveQuality.ratio.toFixed(2),p95FrameMs:+p95.toFixed(1),calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,textures:renderer.info.memory.textures,visibleMeshes,environmentMiB:+((environment.stats.textureBytes||0)/1048576).toFixed(1),prepareMs:+activeBundle.prepareMs.toFixed(0),cachedRoutes:routeCache.entries.size,railParticles:railParticles.stats.active,particleCapacity:railParticles.stats.capacity,sparks:railParticles.stats.sparks,smoke:railParticles.stats.smoke,fragments:railParticles.stats.fragments,splitEvents:railParticles.stats.splitEvents,train:trainFleet.current?.id,cachedTrains:trainFleet.cache.size});
+    diagnostics.textContent=JSON.stringify({city:inHall?'hall':currentCity.id,mobile:quality.mobile,lowPower:quality.lowPower,pixelRatio:+adaptiveQuality.ratio.toFixed(2),p95FrameMs:+p95.toFixed(1),calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,textures:renderer.info.memory.textures,visibleMeshes,environmentMiB:+((environment.stats.textureBytes||0)/1048576).toFixed(1),prepareMs:+activeBundle.prepareMs.toFixed(0),cachedRoutes:routeCache.entries.size,railParticles:railParticles.stats.active,particleCapacity:railParticles.stats.capacity,sparks:railParticles.stats.sparks,smoke:railParticles.stats.smoke,fragments:railParticles.stats.fragments,splitEvents:railParticles.stats.splitEvents,train:trainFleet.current?.id,cachedTrains:trainFleet.cache.size});
   }
   function resize(){
     if(viewportWidth!==innerWidth||viewportHeight!==innerHeight){viewportWidth=innerWidth;viewportHeight=innerHeight;renderer.setSize(viewportWidth,viewportHeight);reveal?.resize();}
@@ -993,7 +989,18 @@ async function startScene(preview) {
         const baseY=(-base.y*.5+.5)*innerHeight;
         const width=compact?Math.min(160,innerWidth*.43):Math.min(245,innerWidth*.2);
         const height=compact?120:155;
-        Object.assign(target.style,{left:`${x-width/2}px`,top:`${baseY-height+30}px`,width:`${width}px`,height:`${height}px`});
+        let left=x-width/2,right=x+width/2,top=baseY-height+30,bottom=baseY+30;
+        // Invisible accessible targets cover the real sign as well as its prop.
+        const surface=entry.placard?.surface;
+        if(surface){
+          surface.updateWorldMatrix(true,false);const bounds=surface.geometry.boundingBox;
+          for(let corner=0;corner<4;corner++){
+            projected.set(corner&1?bounds.max.x:bounds.min.x,corner&2?bounds.max.y:bounds.min.y,0).applyMatrix4(surface.matrixWorld).project(camera);
+            const px=(projected.x*.5+.5)*innerWidth,py=(-projected.y*.5+.5)*innerHeight;
+            left=Math.min(left,px-6);right=Math.max(right,px+6);top=Math.min(top,py-6);bottom=Math.max(bottom,py+6);
+          }
+        }
+        Object.assign(target.style,{left:`${left}px`,top:`${top}px`,width:`${right-left}px`,height:`${bottom-top}px`});
       });
       if (updateHallTargets) positionHallMap(environment.wallMap, hallProjectionDirty);
       hallProjectionDirty=false;

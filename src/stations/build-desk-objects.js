@@ -4,7 +4,7 @@ import {cities} from './cities.js';
 
 // The hall owns these generated resources. Imported template geometry/textures
 // remain shared so returning to Central never disposes another scene's assets.
-export function buildDeskObjects(furniture,consoleTemplate){
+export function buildDeskObjects(furniture,consoleTemplate,placardTemplate=null,quality={}){
   const root=new T.Group();root.userData.dynamic=true;root.name='counter-collection';
   const owned=new Set(),entries=new Map();
   const own=value=>(owned.add(value),value);
@@ -13,6 +13,7 @@ export function buildDeskObjects(furniture,consoleTemplate){
   const leather=material('#704332'),edge=material('#382720'),paper=material('#d4c6a0');
   const black=material('#162222'),wood=material('#c59b60');
   const rounded=own(new RoundedBoxGeometry(1,1,1,3,.09));
+  const placardPostGeometry=own(new T.BoxGeometry(1,1,1));
   function mesh(parent,geometry,mat,x,y,z,sx=1,sy=1,sz=1){const m=new T.Mesh(geometry,mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
   const box=(p,m,x,y,z,w,h,d)=>mesh(p,rounded,m,x,y,z,w,h,d);
   function graphic(parent,text,x,y,z,w,h,color='#c9dcbe',background='#122921'){
@@ -29,6 +30,41 @@ export function buildDeskObjects(furniture,consoleTemplate){
     bounds=new T.Box3().setFromObject(object);const center=bounds.getCenter(new T.Vector3());object.position.set(x-center.x,y-bounds.min.y,z-center.z);
     object.traverse(node=>{if(node.isMesh){node.material=own(node.material.clone());node.castShadow=true;node.receiveShadow=true;}});parent.add(object);return object;
   }
+  function routePlacard(group,id){
+    const placard=new T.Group();placard.name=`route-placard-${id}`;
+    placard.position.set(0,.02,1.15);placard.rotation.x=-.18;group.add(placard);
+    let faceBox;
+    if(placardTemplate){
+      const frame=placardTemplate.clone(true);
+      let bounds=new T.Box3().setFromObject(frame),size=bounds.getSize(new T.Vector3());
+      frame.scale.set(3/size.x,.72/size.y,.1/size.z);
+      bounds=new T.Box3().setFromObject(frame);const center=bounds.getCenter(new T.Vector3());
+      frame.position.set(-center.x,-bounds.min.y,-center.z);frame.updateMatrixWorld(true);
+      faceBox=new T.Box3().setFromObject(frame.getObjectByName('departure_board_screen')||frame);
+      frame.traverse(node=>{if(node.isMesh){node.material=own(node.material.clone());node.castShadow=true;node.receiveShadow=true;}});
+      placard.add(frame);
+    }else{
+      box(placard,brass,0,.44,0,3,.56,.08);
+      for(const x of [-.95,.95])box(placard,brass,x,.12,0,.035,.24,.035);
+      faceBox=new T.Box3(new T.Vector3(-1.43,.2,.04),new T.Vector3(1.43,.68,.04));
+    }
+    const canvas=document.createElement('canvas'),scale=quality.mobile?.5:1;canvas.width=1024*scale;canvas.height=192*scale;
+    const c=canvas.getContext('2d'),city=cities[id];c.scale(scale,scale);
+    c.fillStyle='#10271e';c.fillRect(0,0,1024,192);
+    c.strokeStyle='#b29b66';c.lineWidth=2;c.strokeRect(10,10,1004,172);
+    c.fillStyle=city.color;c.fillRect(31,35,7,122);
+    c.fillStyle='#f0e4c7';c.textAlign='center';c.font='600 57px Nippo';c.fillText(city.line,530,85,910);
+    c.fillStyle='#c6b992';c.font='500 28px Nippo';c.fillText(`${city.systemName.toUpperCase()}  /  ${city.code}`,530,140,900);
+    const map=own(new T.CanvasTexture(canvas));map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
+    const face=material('#ffffff',{map,roughness:.85,metalness:0,emissive:'#ffffff',emissiveMap:map,emissiveIntensity:.2});
+    const center=faceBox.getCenter(new T.Vector3()),size=faceBox.getSize(new T.Vector3());
+    const surface=mesh(placard,own(new T.PlaneGeometry(size.x*.97,size.y*.94)),face,center.x,center.y,faceBox.max.z+.004);
+    surface.name=`route-placard-face-${id}`;surface.castShadow=false;surface.geometry.computeBoundingBox();
+    const posts=new T.Group();posts.name=`placard-posts-${id}`;group.add(posts);
+    for(const x of [-.95,.95])mesh(posts,placardPostGeometry,brass,x,.95,-.95,.035,1.9,.035);
+    posts.visible=false;
+    return {root:placard,surface,material:face,posts};
+  }
   const order=['mumbai','toronto','newyork','singapore'];
   for(const id of order){
     const group=new T.Group();group.name=`desk-object-${id}`;root.add(group);
@@ -37,7 +73,8 @@ export function buildDeskObjects(furniture,consoleTemplate){
     box(group,black,0,.025,0,2.6,.05,1.8);
     box(group,accent,0,.058,.87,2.5,.025,.025);
     const anchor=new T.Object3D();anchor.position.set(0,.7,0);group.add(anchor);
-    entries.set(id,{group,object,anchor,accent,rotation:0});
+    const placard=routePlacard(group,id);
+    entries.set(id,{group,object,anchor,accent,placard,rotation:0});
   }
   // A satchel, complete with flap, handle, buckles, stitching and a transit tag.
   const bag=entries.get('mumbai').object;bag.rotation.y=-.12;
@@ -81,7 +118,7 @@ export function buildDeskObjects(furniture,consoleTemplate){
     const stick=mesh(creative,stickGeometry,wood,...a.toArray());stick.scale.y=direction.length()/2.13;stick.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),direction.normalize());
   }
   let selected=null;
-  function layout(compact){order.forEach((id,i)=>{const entry=entries.get(id);entry.group.position.set(compact?(i%2?1.65:-1.65):[-5.9,-2,2,5.9][i],1.82,compact?(i<2?3:6.9):6);entry.group.scale.setScalar(compact?.9:1);});}
+  function layout(compact){order.forEach((id,i)=>{const entry=entries.get(id);entry.group.position.set(compact?(i%2?1.65:-1.65):[-5.9,-2,2,5.9][i],1.82,compact?(i<2?3:6.9):6);entry.group.scale.setScalar(compact?.9:1);const raised=compact&&i<2;entry.placard.root.position.set(0,raised?1.9:.02,raised?-.95:1.15);entry.placard.posts.visible=raised;});}
   layout(false);
-  return {root,entries,layout,select(id){selected=id;},update(delta,reduced){for(const [id,entry] of entries){const target=selected===id?.13:0;entry.object.position.y=reduced?target:T.MathUtils.damp(entry.object.position.y,target,9,delta);entry.accent.emissiveIntensity=selected===id?1.5:.12;}},dispose(){root.removeFromParent();for(const resource of owned)resource.dispose();}};
+  return {root,entries,layout,select(id){selected=id;},update(delta,reduced){for(const [id,entry] of entries){const target=selected===id?.13:0;entry.object.position.y=reduced?target:T.MathUtils.damp(entry.object.position.y,target,9,delta);entry.accent.emissiveIntensity=selected===id?1.5:.12;entry.placard.material.emissiveIntensity=selected===id?.3:.2;}},dispose(){root.removeFromParent();for(const resource of owned)resource.dispose();}};
 }

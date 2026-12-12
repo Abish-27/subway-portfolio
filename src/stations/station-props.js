@@ -1,6 +1,26 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 
+// The subway GLBs reference the same two atlas images. GLTFLoader creates
+// separate Texture wrappers for each document; share them before GPU upload.
+export function shareStationAtlas(sources){
+  const shared=new Map(),duplicates=new Set();
+  for(const source of sources)source.traverse(node=>{
+    if(!node.isMesh)return;
+    for(const material of [node.material].flat())for(const slot of ['map','emissiveMap']){
+      const texture=material[slot];
+      if(!texture||!['atlas','atlas_glow'].includes(texture.name))continue;
+      const key=[texture.name,texture.colorSpace,texture.flipY,texture.wrapS,texture.wrapT].join(':');
+      if(shared.has(key)){
+        const canonical=shared.get(key);
+        if(texture!==canonical){duplicates.add(texture);material[slot]=canonical;}
+      }else shared.set(key,texture);
+    }
+  });
+  for(const texture of duplicates)texture.dispose();
+  return shared.size;
+}
+
 // The subway bench contains nine pieces with one atlas material. Bake those
 // static transforms once so every seat is one draw instead of nine.
 export function prepareStationBench(source){

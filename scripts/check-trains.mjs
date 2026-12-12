@@ -30,9 +30,13 @@ for(const definition of TRAIN_MODELS){
   assert.ok(Math.abs(bounds.min.y)<.001&&Math.abs(bounds.getCenter(new Vector3()).x)<.001);
   for(const car of bundle.root.children){
     const facing=new Vector3(0,0,1).transformDirection(car.matrixWorld);
-    assert.ok(facing.z<-.999,`${definition.id}: every cab must face away from the camera along -Z`);
+    const rearCab=car.name==='rear-car'&&definition.id!=='steam';
+    assert.ok(rearCab?facing.z>.999:facing.z<-.999,`${definition.id}: cab ends must face outward`);
   }
-  if(definition.id==='steam')assert.ok(bundle.root.children[0].getObjectByName('train-locomotive-a'),'Steam engine must lead its passenger coach');
+  if(definition.id==='steam'){
+    assert.ok(bundle.root.children[0].getObjectByName('train-locomotive-a'),'Steam engine must lead its passenger coach');
+    assert.ok(bundle.root.getObjectByName('coach-rear-window'),'Steam coach must retain its source-derived rear window');
+  }
   assert.equal(bundle.railContacts.bogies.length,4);
   assert.ok(bundle.railContacts.bogies.every((z,index,all)=>Number.isFinite(z)&&z>=bounds.min.z&&z<=bounds.max.z&&(!index||z>=all[index-1])));
   assert.ok(bundle.railContacts.halfGauge>=.65&&bundle.railContacts.halfGauge<=1.08);

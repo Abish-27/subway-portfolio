@@ -164,7 +164,7 @@ body[data-view='station'] .scroll-cue{display:none}
 .station-page .modal-feature-resources .detail-links{margin:14px 0 0}
 @media(max-width:760px){.station-content{padding:30px 22px 40px}.station-page .modal-tagline{font-size:15px}.station-page .tags li{font-size:9px}.station-page p{font-size:15px}.station-page .modal-feature ul{font-size:15px}.station-page .modal-heading h1{letter-spacing:-1px}}
 
-:root{--line-accent:#d2604d}
+:root{--line-accent:#75ad73}
 body[data-view='line']{--line-header-height:87px}
 body[data-view='line'] #scene canvas{touch-action:pan-x pinch-zoom}
 body[data-view='line'] .masthead{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;height:var(--line-header-height)}
@@ -174,7 +174,7 @@ body[data-view='line'] .masthead{display:grid;grid-template-columns:auto minmax(
 .city-selector button:focus-visible{outline-offset:-2px}
 .city-selector small{display:block;font:10px var(--mono);margin-top:3px;color:#a0a99c;letter-spacing:.3px}
 .city-code{display:grid;place-items:center;width:25px;height:25px;flex-shrink:0;border:1px solid currentColor;border-radius:50%;font:12px var(--mono)}
-[data-city-choice='mumbai'] .city-code{color:#62a8e5}[data-city-choice='toronto'] .city-code{color:#d2604d}[data-city-choice='newyork'] .city-code{color:#75ad73}[data-city-choice='singapore'] .city-code{color:#dfa64a}
+[data-city-choice='mumbai'] .city-code{color:#62a8e5}[data-city-choice='toronto'] .city-code{color:#75ad73}[data-city-choice='newyork'] .city-code{color:#d2604d}[data-city-choice='singapore'] .city-code{color:#dfa64a}
 .city-selector button[aria-pressed='true']{background:#99a88b14;border-color:#a7b0934d;color:#f1e4ca}
 .city-selector button[aria-pressed='true'] small{color:#b4b7a1}
 
@@ -207,32 +207,8 @@ body[data-view='hall'] .journey-nav,body[data-view='hall'] .scene-caption,body[d
 .object-targets{position:absolute;inset:0;pointer-events:none}
 .desk-object-target{position:absolute;border:0;background:transparent;color:#e5d5af;pointer-events:auto;padding:0;cursor:pointer;border-radius:12px;transition:background .2s}
 .desk-object-target:disabled{pointer-events:none}
-.desk-object-target:hover,.desk-object-target:focus-visible{background:radial-gradient(ellipse at 50% 65%,#e0c77a0c,transparent 70%)}
+
 .desk-object-target:focus-visible{outline:1px solid var(--object-color);outline-offset:4px}
-.object-label{
-  position:absolute;
-  top:100%;
-  left:50%;
-  transform:translateX(-50%);
-  display:grid;
-  justify-items:center;
-  gap:6px;
-  width:max-content;
-  white-space:nowrap;
-  background:#0a191bd6;
-  border:1px solid #c4b58135;
-  border-top:2px solid var(--object-color);
-  padding:11px 16px;
-  border-radius:3px;
-  box-shadow:0 8px 20px #0005;
-}
-.object-label strong{font:500 14px Nippo,sans-serif}
-.object-label small{grid-area:2 / 1;font:8px/1.2 var(--mono);letter-spacing:1.5px;text-transform:uppercase}
-.object-city{color:#9dada2}
-.object-label .destination-tag{visibility:hidden;color:#f5dfac;font-size:9px;letter-spacing:.8px}
-.is-highlighted .object-label{background:#16302a;border-color:var(--object-color);color:white}
-.is-highlighted .object-city{visibility:hidden}
-.is-highlighted .destination-tag{visibility:visible}
 .hall-map-button,.hall-map-hint{
   position:absolute;
   z-index:1;
@@ -253,13 +229,9 @@ body[data-view='hall'] .journey-nav,body[data-view='hall'] .scene-caption,body[d
 .hall-links{position:absolute;bottom:25px;left:15px;right:15px;display:flex;gap:28px;justify-content:center;flex-wrap:wrap;font:10px Nippo,sans-serif;pointer-events:auto}
 .hall-links a{color:#aebbae;text-decoration:none;padding:6px}.hall-links a:hover{color:#efdab0}
 @media(max-width:760px){
-  .object-label{padding:9px 10px}
-  .object-label strong{font-size:11px}
-  .object-label small{font-size:7px;letter-spacing:1px}
-  .object-label .destination-tag{font-size:8px}
   .hall-links{font-size:8px;gap:7px;bottom:27px}
 }
-[data-city-choice='toronto'] .city-code{color:#d2604d}[data-city-choice='newyork'] .city-code{color:#75ad73}
+[data-city-choice='toronto'] .city-code{color:#75ad73}[data-city-choice='newyork'] .city-code{color:#d2604d}
 body[data-view='hall'] .object-targets,body[data-view='hall'] .hall-links{transition:opacity .4s ease}
 .is-travelling :is(.object-targets,.hall-links),body.intro-revealing :is(.object-targets,.hall-links){opacity:0;pointer-events:none}
 .is-travelling .desk-object-target,body.intro-revealing .desk-object-target{pointer-events:none}

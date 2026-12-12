@@ -1,5 +1,14 @@
-export function renderingProfile({mobile=false}={}){
-  return {mobile,textureScale:mobile?.5:1,billboardScale:mobile?.65:1,
+export function prefersLightRendering({mode,deviceMemory,hardwareConcurrency}={}){
+  if(mode==='low')return true;
+  if(mode==='high')return false;
+  return (deviceMemory>0&&deviceMemory<=4)||(hardwareConcurrency>0&&hardwareConcurrency<=4);
+}
+
+export function renderingProfile({mobile=false,lowPower=false}={}){
+  // This flag chooses rendering cost only; camera and UI layout still use the
+  // viewport. Older desktop machines can use the same bounded phone settings.
+  mobile=mobile||lowPower;
+  return {mobile,lowPower,textureScale:mobile?.5:1,billboardScale:mobile?.65:1,
     maxPixelRatio:mobile?1.25:1.5,minPixelRatio:mobile?.85:1,
     shadowSize:mobile?512:1024,lightBudget:mobile?6:12,
     stationsAhead:mobile?3:4,cacheSize:mobile?1:2};
