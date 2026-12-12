@@ -117,8 +117,8 @@ Older hardware can select the bounded rendering profile automatically when the b
 
 Using the same imported prop sources, the previous/current desktop environment draw estimates are: hall 220/217, New York 185/180, Mumbai 208/198, Toronto 140/150, Singapore 204/180. Detail adds geometry; this comparison does not imply measured FPS improvement. Steam's source-derived rear window adds 50 triangles and one mesh to its coach, bringing the complete steam train to 3,024 triangles.
 
-### Physical route placards
+### Counter-mounted route signs
 
-The floating DOM labels are replaced by scene-mounted enamel/brass placards adapted from the existing CC BY 4.0 departure-board asset (16.4 KiB GLB, no textures). Four canvas faces add approximately 4 MiB with mipmaps on desktop and 1 MiB in the constrained profile. They require no new lights or animation loops. The transparent accessible HTML targets cover both each prop and its projected placard corners; keyboard labels and boarding actions are retained.
+Four signs are mounted under the countertop. Their high-contrast canvas faces use approximately 5 MiB with mipmaps on desktop and 1.25 MiB in the constrained profile. Each route button projects separate hit areas for its sign and its prop. Both support the cursor hint, and each route remains a single keyboard stop.
 
-Rear-row signs rise on simple 12-triangle supports in the phone layout to avoid foreground object occlusion. Tests raycast the center and four interior corners of every actual label in both layouts and verify viewport bounds. With center ceiling lights disabled and physical labels added, current hall estimates are 224 submissions / 47,930 triangles on desktop and 228 / 47,978 on mobile. Source and reproduction notes are in public/models/desk-props/SOURCE.md. Offline Blender desktop/phone renders were reviewed; live browser interaction verification is still pending.
+The signs reuse the subway departure-board frame and sit in two rows on narrow screens. The architecture check verifies frame reuse and raycasts five points on each label to catch obstructions. The station check verifies the sign attachment and viewport bounds. Source and reproduction notes are in public/models/desk-props/SOURCE.md.

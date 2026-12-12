@@ -13,8 +13,8 @@ export function createTransitMap({cities,records,triggers,onTravel,isReduced=()=
   [[6,5],[16,12],[26,19]].forEach(([cx,cy])=>icon.append(svgNode('circle',{cx,cy,r:3,fill:'#101719',stroke:'currentColor','stroke-width':2})));
   trigger.append(icon,make('span','','SUBWAY MAP'));
   const head=make('header','transit-map-head');
-  const titleWrap=make('div');titleWrap.append(make('p','map-eyebrow','PORTFOLIO TRANSIT AUTHORITY / NETWORK GUIDE'));
-  const title=make('h1','','All lines. Every stop.');title.id='transit-map-title';titleWrap.append(title,make('p','map-instruction','Choose a station to travel directly to its platform.'));
+  const titleWrap=make('div');
+  const title=make('h1','','Subway Map');title.id='transit-map-title';titleWrap.append(title,make('p','map-instruction','Choose a station to travel directly to its platform.'));
   const close=make('button','map-close','CLOSE MAP ×');close.type='button';close.addEventListener('click',()=>dialog.close());head.append(titleWrap,close);dialog.append(head);
   const legend=make('div','map-legend');
   ['mumbai','toronto','newyork','singapore'].forEach(id=>{const city=cities[id];const item=make('span','map-legend-line');item.style.setProperty('--route-color',city.color);item.append(make('b','',city.code),make('span','',city.line),make('small','',city.systemName));legend.append(item);});

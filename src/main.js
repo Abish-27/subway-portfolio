@@ -10,7 +10,7 @@ import otherRoutes from './route-content.json';
 import { cities } from './stations/cities.js';
 import { buildEnvironmentAsync } from './stations/build-environment.js';
 import { renderingProfile,prefersLightRendering,RouteCache,FrameQuality,yieldToBrowser } from './stations/performance.js';
-import { buildTicketHall } from './stations/build-ticket-hall.js';
+import { buildTicketHall, ticketHallView } from './stations/build-ticket-hall.js';
 import { createStationReveal } from './stations/station-reveal.js';
 import { createRailParticles } from './stations/rail-particles.js';
 import { prepareStationClock,prepareStationBench,shareStationAtlas } from './stations/station-props.js';
@@ -62,6 +62,9 @@ const deskOrder=['mumbai','toronto','newyork','singapore'];
 const deskNames=['Work satchel','Computer','Handheld console','Drumsticks & sketchbook'];
 const deskButtons = new Map();
 const hallMapButton = element('button', 'hall-map-button', 'View map');
+const destinationHint = element('span', 'hall-destination-hint', 'Choose destination');
+destinationHint.hidden = true;
+destinationHint.setAttribute('aria-hidden', 'true');
 const destinationStatus = $('destination-status');
 const trainTrigger = $('train-trigger');
 let changeEnvironment=()=>{};
@@ -295,11 +298,20 @@ deskOrder.forEach((id,index)=>{
   button.type = 'button';
   button.style.setProperty('--object-color',cities[id].color);
   button.setAttribute('aria-label',`${deskNames[index]}: travel on the ${cities[id].line} line via ${cities[id].systemName}`);
+  button.append(element('span','desk-prop-hit'));
   button.addEventListener('pointerenter', event => {
-    if (event.pointerType !== 'touch') highlightDestination(id);
+    if (event.pointerType === 'touch') return;
+    highlightDestination(id);
+    destinationHint.hidden = false;
+    positionHallHint(destinationHint, event);
+  });
+  button.addEventListener('pointermove', event => {
+    if (event.pointerType !== 'touch' && !destinationHint.hidden) positionHallHint(destinationHint, event);
   });
   button.addEventListener('pointerleave', event => {
-    if (event.pointerType === 'touch' || selectedObject !== id) return;
+    if (event.pointerType === 'touch') return;
+    destinationHint.hidden = true;
+    if (selectedObject !== id) return;
     const focusedObject = document.querySelector('.desk-object-target:focus-visible');
     highlightDestination(focusedObject?.dataset.objectCity ?? null);
   });
@@ -318,21 +330,28 @@ hallMapButton.disabled = true;
 hallMapButton.setAttribute('aria-label', 'View subway map');
 const hallMapHint = element('span', 'hall-map-hint', '[View map]');
 hallMapHint.setAttribute('aria-hidden', 'true');
-function moveMapHint(event) {
-  hallMapHint.style.left = `${Math.min(event.clientX + 12, innerWidth - 100)}px`;
-  hallMapHint.style.top = `${Math.min(event.clientY + 14, innerHeight - 36)}px`;
+function positionHallHint(hint, event) {
+  const width=hint.offsetWidth,height=hint.offsetHeight;
+  const {clientX:x,clientY:y}=event;
+  const left=x+12+width<=innerWidth-8 ? x+12 : x-12-width;
+  const top=y+14+height<=innerHeight-8 ? y+14 : y-14-height;
+  hint.style.left=`${Math.max(8,left)}px`;
+  hint.style.top=`${Math.max(8,top)}px`;
 }
-hallMapButton.addEventListener('pointerenter', moveMapHint);
-hallMapButton.addEventListener('pointermove', moveMapHint);
-$('object-targets').append(hallMapButton, hallMapHint);
+hallMapButton.addEventListener('pointerenter', event => positionHallHint(hallMapHint, event));
+hallMapButton.addEventListener('pointermove', event => positionHallHint(hallMapHint, event));
+$('object-targets').append(hallMapButton, hallMapHint, destinationHint);
+window.addEventListener('blur', () => { destinationHint.hidden = true; });
 
 function setHallControlsEnabled(enabled) {
   deskButtons.forEach(button => { button.disabled = !enabled; });
   hallMapButton.disabled = !enabled;
+  if (!enabled) destinationHint.hidden = true;
 }
 
 function startBoarding(id){
   if(boarding||!sceneReady)return;
+  destinationHint.hidden = true;
   if(reduced){setDestination(id).then(()=>document.querySelector(`[data-city-choice="${id}"]`).focus({preventScroll:true}));return;}
   highlightDestination(id);boarding=id;boardingRequested=false;boardElapsed=0;boardHall(id);
   prepareDestination(id).catch(error=>console.error('Unable to prepare boarding destination:',error));
@@ -703,8 +722,12 @@ async function startScene(preview) {
   shareStationAtlas(Object.values(subwayModels));
   Object.assign(subwayModels,Object.fromEntries(await Promise.all(architectureNames.map(async name=>[`architecture-${name}`,(await loader.loadAsync(`/models/architecture/${name}.glb`)).scene]))));
   const furniture=Object.fromEntries(await Promise.all(['pottedPlant','benchCushion','desk','computerScreen','computerKeyboard'].map(async name=>[name,(await loader.loadAsync(`/models/furniture/${name}.glb`)).scene])));
-  const consoleTemplate=(await loader.loadAsync('/models/desk-props/game-child.glb')).scene;
-  subwayModels.route_placard=(await loader.loadAsync('/models/desk-props/route-placard.glb')).scene;
+  const [consoleModel,signModel]=await Promise.all([
+    loader.loadAsync('/models/desk-props/game-child.glb'),
+    loader.loadAsync('/models/desk-props/route-placard.glb'),
+  ]);
+  const consoleTemplate=consoleModel.scene;
+  subwayModels.route_sign=signModel.scene;
   const stationBin=(await loader.loadAsync('/models/props/trash-bin-creativetrio.glb')).scene;
   subwayModels.station_clock=prepareStationClock((await loader.loadAsync('/models/props/analog-clock-google.glb')).scene);
   subwayModels.vending_machine=(await loader.loadAsync('/models/props/vending-machine-jtoastie.glb')).scene;
@@ -823,7 +846,7 @@ async function startScene(preview) {
     revealElapsed+=dt;
     const duration=reduced?.3:1.65;
     const progress=Math.min(1,revealElapsed/duration);
-    reveal.render(scene,camera,progress,revealElapsed,reduced);
+    reveal.render(scene,camera,progress,reduced);
     if(progress===1)finishPlatformIntro();
   }
   let environment;
@@ -860,7 +883,8 @@ async function startScene(preview) {
   let running=true;
   let viewportWidth=0,viewportHeight=0,resizePending=false,hallProjectionDirty=true;
   let lastFrame=0,lastMotionFrame=0,previousHover=null;
-  const projected=new THREE.Vector3(),basePosition=new THREE.Vector3();
+  const projected=new THREE.Vector3();
+  const hallHome=new THREE.Vector3(),hallHomeTarget=new THREE.Vector3();
   const mapCorners = [[-.5, .5], [.5, .5], [.5, -.5], [-.5, -.5]];
   const mapDialog = $('station-index');
   const yawAxis = new THREE.Vector3(0, 1, 0);
@@ -872,6 +896,22 @@ async function startScene(preview) {
   }, { passive: true });
   document.documentElement.addEventListener('pointerleave', () => { targetCameraYaw = 0; });
   window.addEventListener('blur', () => { targetCameraYaw = 0; });
+
+  function projectDeskBounds(object,bounds,padding) {
+    object.updateWorldMatrix(true,false);
+    let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
+    for(const x of [bounds.min.x,bounds.max.x])for(const y of [bounds.min.y,bounds.max.y])for(const z of [bounds.min.z,bounds.max.z]){
+      projected.set(x,y,z).applyMatrix4(object.matrixWorld).project(camera);
+      const px=(projected.x*.5+.5)*innerWidth,py=(.5-projected.y*.5)*innerHeight;
+      left=Math.min(left,px);right=Math.max(right,px);top=Math.min(top,py);bottom=Math.max(bottom,py);
+    }
+    return {left:left-padding,top:top-padding,width:right-left+2*padding,height:bottom-top+2*padding};
+  }
+  function positionDeskTarget(target,bounds,left=0,top=0) {
+    Object.assign(target.style,{
+      left:`${bounds.left-left}px`,top:`${bounds.top-top}px`,width:`${bounds.width}px`,height:`${bounds.height}px`,
+    });
+  }
 
   function positionHallMap(wallMap, layoutChanged) {
     if (!layoutChanged && !hallMapButton.classList.contains('is-on-wall')) return;
@@ -914,9 +954,11 @@ async function startScene(preview) {
     if(viewportWidth!==innerWidth||viewportHeight!==innerHeight){viewportWidth=innerWidth;viewportHeight=innerHeight;renderer.setSize(viewportWidth,viewportHeight);reveal?.resize();}
     hallProjectionDirty=true;renderer.shadowMap.needsUpdate=true;
 
-    camera.aspect=innerWidth/innerHeight;camera.fov=inHall?(innerWidth<761?66:56):56;camera.updateProjectionMatrix();
     const mobile=innerWidth<761;
-    environment.layout?.(mobile);
+    const hallView=ticketHallView(innerWidth,innerHeight);
+    hallHome.fromArray(hallView.position);hallHomeTarget.fromArray(hallView.target);
+    camera.aspect=innerWidth/innerHeight;camera.fov=inHall?hallView.fov:56;camera.updateProjectionMatrix();
+    environment.layout?.(inHall?hallView.compact:mobile);
     billboards.entries.forEach(entry=>{
       entry.group.position.x=mobile?-2.8:-3.65;
       entry.group.position.y=mobile?.85*(1-.75):0;
@@ -954,9 +996,6 @@ async function startScene(preview) {
     if(inHall){
       if(previousHover!==selectedObject){previousHover=selectedObject;renderer.shadowMap.needsUpdate=true;}
       if(boarding)boardElapsed+=dt;
-      const compact=innerWidth<761;
-      const home=new THREE.Vector3(0,compact?8:4.6,compact?17:18);
-      const homeTarget=new THREE.Vector3(0,compact?2.1:2.8,compact?2:-7);
       if(boarding){
         const object=environment.deskObjects.entries.get(boarding).group.getWorldPosition(new THREE.Vector3());
         const close=new THREE.Vector3(object.x*.92,object.y+2.1,object.z+5.8);
@@ -966,15 +1005,15 @@ async function startScene(preview) {
         const entranceTarget=new THREE.Vector3(gateX,2.7,-15);
         const phase=boardElapsed<.85?boardElapsed/.85:Math.min(1,(boardElapsed-.85)/1.3);
         const eased=phase*phase*(3-2*phase);
-        camera.position.lerpVectors(boardElapsed<.85?home:close,boardElapsed<.85?close:entrance,eased);
-        camera.lookAt(new THREE.Vector3().lerpVectors(boardElapsed<.85?homeTarget:objectTarget,boardElapsed<.85?objectTarget:entranceTarget,eased));
+        camera.position.lerpVectors(boardElapsed<.85?hallHome:close,boardElapsed<.85?close:entrance,eased);
+        camera.lookAt(new THREE.Vector3().lerpVectors(boardElapsed<.85?hallHomeTarget:objectTarget,boardElapsed<.85?objectTarget:entranceTarget,eased));
         if (boardElapsed < .85) camera.rotateOnWorldAxis(yawAxis, cameraYaw * (1 - eased));
         if (boardElapsed >= .85 && boardElapsed - dt < .85) {
           destinationStatus.textContent = `Entering ${cities[boarding].systemName} — ${cities[boarding].line}…`;
         }
       } else {
-        camera.position.copy(home);
-        camera.lookAt(homeTarget);
+        camera.position.copy(hallHome);
+        camera.lookAt(hallHomeTarget);
         camera.rotateOnWorldAxis(yawAxis, cameraYaw);
       }
       camera.updateMatrixWorld();
@@ -983,24 +1022,11 @@ async function startScene(preview) {
       const updateHallTargets = !boarding && (hallProjectionDirty || cameraYaw !== previousCameraYaw);
       if(updateHallTargets)environment.deskObjects.entries.forEach((entry,id)=>{
         const target=deskButtons.get(id);
-        const anchor=entry.anchor.getWorldPosition(projected).project(camera);
-        const base=entry.group.getWorldPosition(basePosition).project(camera);
-        const x=(anchor.x*.5+.5)*innerWidth;
-        const baseY=(-base.y*.5+.5)*innerHeight;
-        const width=compact?Math.min(160,innerWidth*.43):Math.min(245,innerWidth*.2);
-        const height=compact?120:155;
-        let left=x-width/2,right=x+width/2,top=baseY-height+30,bottom=baseY+30;
-        // Invisible accessible targets cover the real sign as well as its prop.
-        const surface=entry.placard?.surface;
-        if(surface){
-          surface.updateWorldMatrix(true,false);const bounds=surface.geometry.boundingBox;
-          for(let corner=0;corner<4;corner++){
-            projected.set(corner&1?bounds.max.x:bounds.min.x,corner&2?bounds.max.y:bounds.min.y,0).applyMatrix4(surface.matrixWorld).project(camera);
-            const px=(projected.x*.5+.5)*innerWidth,py=(-projected.y*.5+.5)*innerHeight;
-            left=Math.min(left,px-6);right=Math.max(right,px+6);top=Math.min(top,py-6);bottom=Math.max(bottom,py+6);
-          }
-        }
-        Object.assign(target.style,{left:`${left}px`,top:`${top}px`,width:`${right-left}px`,height:`${bottom-top}px`});
+        const {surface}=entry.sign;
+        const sign=projectDeskBounds(surface,surface.geometry.boundingBox,3);
+        const prop=projectDeskBounds(entry.group,entry.propBounds,4);
+        positionDeskTarget(target,sign);
+        positionDeskTarget(target.firstElementChild,prop,sign.left,sign.top);
       });
       if (updateHallTargets) positionHallMap(environment.wallMap, hallProjectionDirty);
       hallProjectionDirty=false;

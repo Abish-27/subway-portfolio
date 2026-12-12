@@ -5,6 +5,17 @@ import {buildDeskObjects} from './build-desk-objects.js';
 import {lightFlicker} from './light-flicker.js';
 import {mapHeight,mapHub,mapRoutes,mapWidth} from '../transit-map-layout.js';
 
+export function ticketHallView(width,height){
+  const aspect=width/height;
+  const compact=width<761||aspect<1.2;
+  return {
+    compact,
+    fov:compact?66:56,
+    position:compact?[0,8,17+Math.max(0,.48-aspect)*26]:[0,4.6,18+Math.max(0,1.58-aspect)*12],
+    target:compact?[0,2.1,2]:[0,2.8,-7],
+  };
+}
+
 export function buildTicketHall(templates,furniture,gateClips=[],consoleTemplate=null,options={}){
   const root=new T.Group();root.name='abish-central-ticket-hall';
   const owned=new Set(),materials=new Map(),geometries=new Map();
@@ -228,7 +239,7 @@ export function buildTicketHall(templates,furniture,gateClips=[],consoleTemplate
   for(const x of [-5,5]){
     const spot=new T.SpotLight('#ffe3b7',100,28,Math.PI/3,.85,2);spot.position.set(x,7,10);spot.target.position.set(x*.4,.8,4);spot.castShadow=!options.quality?.mobile;spot.shadow.mapSize.set(options.quality?.shadowSize||1024,options.quality?.shadowSize||1024);spot.shadow.normalBias=.06;root.add(spot,spot.target);
   }
-  const deskObjects=buildDeskObjects(furniture,consoleTemplate,templates.route_placard,options.quality);root.add(deskObjects.root);
+  const deskObjects=buildDeskObjects(furniture,consoleTemplate,templates.route_sign,options.quality);root.add(deskObjects.root);
   let hovered=null,boarding=null;
   // Batch static repeating frames, ceiling beams and counter fluting.
   root.updateMatrixWorld(true);const batches=new Map();

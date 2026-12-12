@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import {Box3,Vector3,Group,Raycaster,PerspectiveCamera,Texture,Mesh,PlaneGeometry,MeshStandardMaterial} from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {architectureKit,architectureNames} from '../src/stations/architecture.js';
-import {buildTicketHall} from '../src/stations/build-ticket-hall.js';
+import {buildTicketHall,ticketHallView} from '../src/stations/build-ticket-hall.js';
 import {buildEnvironment} from '../src/stations/build-environment.js';
 import {cities} from '../src/stations/cities.js';
 import {prepareStationBench,prepareStationClock,shareStationAtlas} from '../src/stations/station-props.js';
@@ -44,7 +44,7 @@ for(const name of architectureNames){
 }
 assert.ok(bytes<180*1024,'Architecture download must stay below 180 KiB');
 for(const name of ['bench_metro','bin_metro','fare_gate','ticket_machine','lamp_trough_metro','wall_metro','ceiling_metro','floor_platform'])templates[name]=await load(`public/models/subway/glb/${name}.glb`);
-templates.route_placard=await load('public/models/desk-props/route-placard.glb');
+templates.route_sign=await load('public/models/desk-props/route-placard.glb');
 templates.bench_metro=prepareStationBench(templates.bench_metro);
 templates.station_clock=prepareStationClock(await load('public/models/props/analog-clock-google.glb'));
 templates.vending_machine=await load('public/models/props/vending-machine-jtoastie.glb');
@@ -87,15 +87,19 @@ for(const mobile of [false,true]){
   const hall=buildTicketHall(templates,furniture,templates.fare_gate.animations,consoleTemplate,{quality});
   assert.ok(hall.stats.lights<=quality.lightBudget,'Hall must respect phone/desktop light budgets');
   hall.layout(mobile);hall.root.updateMatrixWorld(true);
-  const camera=new PerspectiveCamera(mobile?66:56,mobile?390/844:1440/900,.1,180);
-  camera.position.set(0,mobile?8:4.6,mobile?17:18);camera.lookAt(0,mobile?2.1:2.8,mobile?2:-7);camera.updateMatrixWorld();
+  const [width,height]=mobile?[390,844]:[1440,900];
+  const {fov,position,target}=ticketHallView(width,height);
+  const camera=new PerspectiveCamera(fov,width/height,.1,180);
+  camera.position.fromArray(position);camera.lookAt(...target);camera.updateMatrixWorld();
   for(const entry of hall.deskObjects.entries.values()){
-    const surface=entry.placard.surface,bounds=surface.geometry.boundingBox;
-    for(const [x,y] of [[0,0],[-.75,-.75],[.75,-.75],[-.75,.75],[.75,.75]]){
+    const {surface}=entry.sign,bounds=surface.geometry.boundingBox;
+    const frame=entry.sign.root.getObjectByName('counter-sign-frame');
+    assert.ok(frame?.geometry===templates.route_sign.getObjectByName('departure_board').geometry,'Counter signs must use the departure-board frame');
+    for(const [x,y] of [[0,.05],[-.95,-.93],[.95,-.93],[-.95,.93],[.95,.93]]){
       const point=new Vector3(bounds.max.x*x,bounds.max.y*y,0).applyMatrix4(surface.matrixWorld);
       const ray=new Raycaster(camera.position,point.clone().sub(camera.position).normalize());
       const hit=ray.intersectObject(hall.root,true)[0];
-      assert.equal(hit?.object,surface,`${mobile?'Mobile':'Desktop'} ${surface.name}: physical route label is obstructed`);
+      assert.ok(hit?.object===surface,`${mobile?'Mobile':'Desktop'} ${surface.name} is obstructed at ${x}, ${y} by ${hit?.object.name||hit?.object.parent?.name||hit?.object.type}`);
     }
   }
   const metrics=measure(hall.root);

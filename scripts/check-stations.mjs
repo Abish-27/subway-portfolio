@@ -5,7 +5,7 @@ import {buildProjectBillboards} from '../src/stations/project-billboards.js';
 import {cities} from '../src/stations/cities.js';
 import {mapRoutes} from '../src/transit-map-layout.js';
 import {buildEnvironment,buildEnvironmentAsync} from '../src/stations/build-environment.js';
-import {buildTicketHall} from '../src/stations/build-ticket-hall.js';
+import {buildTicketHall,ticketHallView} from '../src/stations/build-ticket-hall.js';
 import {lightFlicker} from '../src/stations/light-flicker.js';
 import {renderingProfile,prefersLightRendering,RouteCache,FrameQuality} from '../src/stations/performance.js';
 
@@ -91,21 +91,23 @@ assert.deepEqual([...hall.deskObjects.entries.keys()],['mumbai','toronto','newyo
 assert.ok(hall.gateX('toronto')<hall.gateX('newyork'),'Projects must remain before Games');
 // The physical props and their projected selection labels must fit the camera
 // on both layouts. This catches props falling offscreen when counter framing changes.
-for(const [width,height] of [[1440,900],[390,844],[760,700]]){
-  const compact=width<761;
+for(const [width,height] of [[1440,900],[1100,800],[390,844],[320,900],[760,700]]){
+  const {compact,fov,position,target}=ticketHallView(width,height);
   hall.layout(compact);
-  const camera=new PerspectiveCamera(compact?66:56,width/height,.1,180);
-  camera.position.set(0,compact?8:4.6,compact?17:18);
-  camera.lookAt(0,compact?2.1:2.8,compact?2:-7);camera.updateMatrixWorld();
+  const camera=new PerspectiveCamera(fov,width/height,.1,180);
+  camera.position.fromArray(position);camera.lookAt(...target);camera.updateMatrixWorld();
   for(const entry of hall.deskObjects.entries.values()){
-    const projected=entry.anchor.getWorldPosition(new Vector3()).project(camera);
+    const projected=entry.group.localToWorld(new Vector3(0,.7,0)).project(camera);
     assert.ok(Math.abs(projected.x)<.95 && Math.abs(projected.y)<.85,`Counter prop outside ${width}x${height} camera`);
-    const surface=entry.placard.surface;surface.updateWorldMatrix(true,false);
+    const {surface}=entry.sign;surface.updateWorldMatrix(true,false);
     assert.ok(surface.isMesh,'Route labels must be actual scene surfaces');
+    const signBounds=new Box3().setFromObject(entry.sign.root);
+    assert.ok(signBounds.min.z<8&&signBounds.max.z>8,'Route sign must mount against the front of the counter');
+    assert.ok(signBounds.max.y<1.65,'Route sign must be mounted below the countertop');
     const bounds=surface.geometry.boundingBox;
     for(let corner=0;corner<4;corner++){
       const labelPoint=new Vector3(corner&1?bounds.max.x:bounds.min.x,corner&2?bounds.max.y:bounds.min.y,0).applyMatrix4(surface.matrixWorld).project(camera);
-      assert.ok(Math.abs(labelPoint.x)<.98&&Math.abs(labelPoint.y)<.98,`Physical placard outside ${width}x${height} camera`);
+      assert.ok(Math.abs(labelPoint.x)<.98&&Math.abs(labelPoint.y)<.98,`Counter sign outside ${width}x${height} camera`);
     }
   }
 }

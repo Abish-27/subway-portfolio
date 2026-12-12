@@ -205,11 +205,13 @@ body[data-view='hall']{height:100dvh;overflow:hidden}
 body[data-view='hall'] .journey-nav,body[data-view='hall'] .scene-caption,body[data-view='hall'] .track-label,body[data-view='hall'] .scroll-space{display:none}
 .ticket-hall-ui{position:fixed;inset:0;z-index:10;pointer-events:none;background:linear-gradient(#08151320,transparent 50%,#08151399);color:#eee4cd}
 .object-targets{position:absolute;inset:0;pointer-events:none}
-.desk-object-target{position:absolute;border:0;background:transparent;color:#e5d5af;pointer-events:auto;padding:0;cursor:pointer;border-radius:12px;transition:background .2s}
-.desk-object-target:disabled{pointer-events:none}
+.desk-object-target{position:absolute;border:0;background:transparent;pointer-events:none;padding:0;cursor:pointer;border-radius:4px}
+.desk-object-target::before,.desk-prop-hit{position:absolute;pointer-events:auto}
+.desk-object-target::before{content:'';inset:0;z-index:1}
+.desk-object-target:disabled::before,.desk-object-target:disabled .desk-prop-hit{pointer-events:none}
 
 .desk-object-target:focus-visible{outline:1px solid var(--object-color);outline-offset:4px}
-.hall-map-button,.hall-map-hint{
+.hall-map-button,.hall-map-hint,.hall-destination-hint{
   position:absolute;
   z-index:1;
   padding:7px 10px;
@@ -223,6 +225,8 @@ body[data-view='hall'] .journey-nav,body[data-view='hall'] .scene-caption,body[d
 .hall-map-button{top:16px;right:16px;min-height:44px;pointer-events:auto}
 .hall-map-button.is-on-wall{right:auto;padding:0;border:0;background:transparent;color:transparent}
 .hall-map-hint{visibility:hidden;pointer-events:none}
+.hall-destination-hint{z-index:2;pointer-events:none;font-size:13px}
+body.transit-map-open .hall-destination-hint{visibility:hidden}
 @media(hover:hover){
   body:not(.transit-map-open) .hall-map-button.is-on-wall:enabled:hover + .hall-map-hint{visibility:visible}
 }
@@ -234,7 +238,8 @@ body[data-view='hall'] .journey-nav,body[data-view='hall'] .scene-caption,body[d
 [data-city-choice='toronto'] .city-code{color:#75ad73}[data-city-choice='newyork'] .city-code{color:#d2604d}
 body[data-view='hall'] .object-targets,body[data-view='hall'] .hall-links{transition:opacity .4s ease}
 .is-travelling :is(.object-targets,.hall-links),body.intro-revealing :is(.object-targets,.hall-links){opacity:0;pointer-events:none}
-.is-travelling .desk-object-target,body.intro-revealing .desk-object-target{pointer-events:none}
+.is-travelling .desk-object-target::before,.is-travelling .desk-prop-hit,
+body.intro-revealing .desk-object-target::before,body.intro-revealing .desk-prop-hit{pointer-events:none}
 .hall-map-button:disabled{pointer-events:none}
 @media(prefers-reduced-motion:reduce){body[data-view='hall'] :is(.object-targets,.hall-links){transition:none}}
 .visually-hidden-status{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important}
